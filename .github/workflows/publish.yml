@@ -1,0 +1,58 @@
+name: Publish club site and weather
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: club-site-publication
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Retrieve today's Korean weather forecasts
+        run: |
+          for attempt in 1 2 3; do
+            if node cuac-weather-worker/refresh-static.mjs; then
+              exit 0
+            fi
+            if [ "$attempt" != 3 ]; then sleep 30; fi
+          done
+          exit 1
+      - name: Preserve the latest forecast
+        run: |
+          git add -- cuac-web-mockup/map/weather-data.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update club weather forecast'
+          git push origin HEAD:main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: cuac-web-mockup
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy the club site
+        id: publish
+        uses: actions/deploy-pages@v4

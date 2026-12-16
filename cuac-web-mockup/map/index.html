@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>지도 · C.U.A.C.</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../style.css?v=photo-location">
+  <link rel="stylesheet" href="style.css?v=place-records">
+  <script defer src="boundaries.js?v=admin-lines"></script>
+  <script defer src="surroundings.js?v=map-context"></script>
+  <script defer src="forest-peaks.js?v=map-audit"></script>
+  <script defer src="regional-peaks.js?v=anyang-summit"></script>
+  <script defer src="gwangju-places.js?v=boundary-reviewed"></script>
+  <script defer src="climbing-details.js?v=2"></script>
+  <script defer src="app.js?v=place-records-boundary"></script>
+</head>
+<body data-map-mode="peaks">
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a href="../#home" class="identity"><img class="identity-mark" src="../cuac-profile.jpg" width="36" height="36" alt=""><span><strong>C.U.A.C.</strong><small>조선대학교 산악회</small></span></a>
+      <nav aria-label="주 메뉴"><a href="../#activities">최근 활동</a><a href="../#schedule">일정</a><a href="../#equipment">장비대여</a><a href="../#school">등산학교</a><a href="../#photos">사진</a></nav>
+    </div>
+  </header>
+  <main class="wrap map-main">
+    <div class="map-heading"><h1>지도</h1></div>
+    <section id="map-view">
+      <div class="canvas">
+        <div class="mode-list" role="group" aria-label="지도 모드">
+          <button type="button" data-mode="peaks">전라도 명산 100곳</button>
+          <button type="button" data-mode="weather">기후 지도</button>
+          <button type="button" data-mode="gwangju">광주 산악</button>
+          <button type="button" data-mode="climbing">클라이밍</button>
+        </div>
+        <div id="weather-periods" role="group" aria-label="예보 시간대" hidden>
+          <button type="button" data-period="am" aria-pressed="true">오전</button>
+          <button type="button" data-period="pm" aria-pressed="false">오후</button>
+          <button type="button" data-period="tomorrow" aria-pressed="false">내일 오전</button>
+        </div>
+        <svg id="map" viewBox="0 0 700 540" aria-label="선택 가능한 육각형 지도">
+          <g id="world"><g id="surroundings" aria-hidden="true"></g><g id="cells"></g><g id="boundaries" aria-hidden="true"></g><g id="labels" aria-hidden="true"></g></g>
+        </svg>
+        <div class="map-controls">
+          <div class="zoom" role="group" aria-label="지도 확대 축소">
+            <button id="zoom-out" type="button" aria-label="축소"></button>
+            <output id="zoom-value">100%</output>
+            <button id="zoom-in" type="button" aria-label="확대"></button>
+          </div>
+          <div id="legend" class="map-key"><span id="weather-key" hidden><span id="low-temp"></span> <span class="ramp"></span> <span id="high-temp"></span> · <span class="cloud-key">☁︎</span> 구름 많음 · <span class="rain-key">☂</span> 강수 · <b>×</b> 수집 시점 특보</span><span class="gray-key">= 주변 지역</span></div>
+          <small id="weather-update" role="status" hidden></small>
+          <a id="weather-source" href="https://www.weather.go.kr/w/weather/warning/status.do" target="_blank" rel="noreferrer" hidden>기상청 최신 특보</a>
+          <small id="official-count" hidden></small>
+        </div>
+      </div>
+      <aside aria-labelledby="selection-heading">
+        <h2 id="selection-heading" class="visually-hidden">100대 명산</h2>
+        <p id="selection-status" aria-live="polite" class="visually-hidden"></p>
+        <output id="weather-result" hidden></output>
+        <details id="peak-directory" hidden>
+          <summary>명산 전체 목록 <span id="peak-total"></span></summary>
+          <ol id="peak-links"></ol>
+        </details>
+        <div id="place-list" class="place-list"></div>
+        <button id="more" class="more" type="button" aria-expanded="false" aria-controls="place-list expanded-actions" hidden>더보기</button>
+        <div id="expanded-actions" hidden>
+          <h3>다녀온 장소 추가</h3>
+          <form id="add-place">
+            <label>이름<input name="name" maxlength="70" required></label>
+            <label>주소 또는 소재지<input name="address" maxlength="100" required></label>
+            <label>사진<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <label>기록<textarea name="note" rows="3" maxlength="1000"></textarea></label>
+            <p id="add-place-status" role="status"></p>
+            <button type="submit">방문 장소 추가</button>
+          </form>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <dialog id="note-dialog" aria-labelledby="note-title">
+    <form id="note-form">
+      <h2 id="note-title">장소 메모</h2>
+      <label>메모<textarea id="note-input" name="note" rows="5" maxlength="1000"></textarea></label>
+      <p id="note-status" class="record-status" role="status"></p>
+      <div class="actions"><button id="note-cancel" type="button">취소</button><button type="submit">저장</button></div>
+    </form>
+  </dialog>
+  <footer><div class="wrap map-footer">방문 횟수·평점·메모·추가 장소는 이 브라우저에 저장됩니다.
+    <a id="mountain-credit" href="https://commons.wikimedia.org/wiki/File:Everest_North_Face_toward_Base_Camp_Tibet_Luca_Galuzzi_2006.jpg" target="_blank" rel="noreferrer">배경 · 에베레스트 북벽 / Luca Galuzzi (www.galuzzi.it)</a>
+    <a id="mountain-license" href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noreferrer">CC BY-SA 2.5</a>
+    <a href="https://github.com/KnellBalm/kr-admin-geojson" target="_blank" rel="noreferrer">경계 · 국가공간정보포털</a>
+    <a href="https://www.data.go.kr/data/15112801/fileData.do" target="_blank" rel="noreferrer">명산 목록 · 산림청</a>
+    <a href="https://www.foresttrip.go.kr/pot/cc/hm/selectHndfmsmtnMngme.do?hmpgId=FRTRL&amp;menuId=002005" target="_blank" rel="noreferrer">명산 사진 · 숲나들e</a>
+    <a href="https://korea-hiking.com/region/24" target="_blank" rel="noreferrer">광주 산·봉우리 · 전국등산지도</a>
+    <a href="https://vamosmove.com/ko/gwangju/climbing/" target="_blank" rel="noreferrer">클라이밍장 위치 · VamosMove 지도</a>
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">일부 위치 좌표 · © OpenStreetMap contributors</a>
+  </div></footer>
+</body>
+</html>

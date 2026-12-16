@@ -1,0 +1,112 @@
+[hidden]{display:none!important}
+.map-main{padding-block:clamp(24px,4vw,48px);min-height:calc(100svh - var(--header-height))}
+body[data-map-mode]{background:#293338;background-image:linear-gradient(180deg,#121e2570,#121e2540 60%,#121e2570),var(--mountain-photo);background-position:center,center 48%;background-size:cover;background-repeat:no-repeat}
+[data-map-mode=peaks]{--mountain-photo:url("backgrounds/everest.webp")}
+body[data-map-mode=weather]{--mountain-photo:url("backgrounds/weather-clouds.webp");background-size:cover,auto clamp(720px,100svh,1050px);background-position:center,right top;background-color:#142c46}
+[data-map-mode=gwangju]{--mountain-photo:url("backgrounds/mudeung-columns.webp")}
+body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png");background-image:linear-gradient(180deg,#121e2559,#121e251a 55%,#121e2550),var(--mountain-photo);background-position:center,center 42%}
+.map-heading{margin-bottom:20px}
+.map-heading h1{font:750 clamp(30px,4vw,48px)/1.15 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.06em;margin:0;color:#fff;text-shadow:0 1px 5px #131e25}
+#official-count{flex-basis:100%;text-align:right;color:var(--muted);font-size:11px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.map-heading p,#selection-status,#list-summary,.address{color:var(--muted)}
+#map-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,310px);gap:14px}
+.canvas,aside{align-self:start;border:1px solid var(--line);background:#fff;border-radius:8px}
+.canvas{--inactive-map:#d3d8d6;background:var(--inactive-map);position:relative;overflow:hidden}
+#map{display:block;width:100%;height:clamp(390px,59vw,570px);touch-action:none;cursor:grab}
+#map.dragging{cursor:grabbing}
+.tile{stroke:#f2f8f4;stroke-width:.9;cursor:pointer;vector-effect:non-scaling-stroke}
+.tile.has-places{stroke:#435c49;stroke-width:1.25}
+.tile:hover,.tile:focus-visible,.tile[aria-pressed=true]{stroke:#20332a;stroke-width:2;outline:none}
+.pin-label{fill:#183b32;paint-order:stroke;stroke:#f5fffa;stroke-width:2px;vector-effect:non-scaling-stroke;font-size:var(--cell-label,12px);font-weight:bold;text-anchor:middle}
+.hazard{fill:#b11b2b;font-size:var(--cell-hazard,21px);font-weight:bold;text-anchor:middle}
+.rain{fill:#174c69;font-size:var(--cell-rain,15px);text-anchor:middle}
+.rain-key{color:#174c69}
+.cloud{fill:#fff;stroke:#405367;stroke-width:.9px;paint-order:stroke;font:var(--cell-rain,15px) "Segoe UI Symbol",sans-serif;text-anchor:middle}
+.cloud-key{color:#405367}
+#labels{pointer-events:none}
+#boundaries{pointer-events:none}
+#surroundings{pointer-events:none}
+.context-land{fill:#b8bfbb;stroke:var(--inactive-map);stroke-width:.8;vector-effect:non-scaling-stroke}
+.admin-edge{fill:none;stroke:#32493b;stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.admin-edge.hex-border{stroke:#20372d;stroke-width:2.5;stroke-linecap:round}
+.admin-name{fill:#17382a;stroke:#f4f8f4;stroke-width:.2em;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;font-size:var(--admin-label);font-weight:800}
+.mode-list{position:absolute;z-index:1}
+.mode-list{right:10px;top:10px;display:grid;gap:5px}
+button,a,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid #cec0aa;background:#faf9f2;color:#40291d;min-height:40px;padding:5px 12px;border-radius:4px}
+button:hover:not(:disabled){background:#efe4d3}
+.mode-list button{border:0;border-radius:999px;justify-self:end;min-width:103.5px;min-height:36px;padding:4px 10px;font-size:13.455px;background:#fff;color:#29372e}
+.mode-list button:hover{background:#f3f5f3}
+.mode-list [aria-pressed=true]{font-weight:800;text-decoration:underline;text-underline-offset:4px}
+#weather-periods{position:absolute;z-index:1;top:10px;left:10px;display:flex;align-items:center;padding:3px;border-radius:6px;background:#fff}
+#weather-periods button{min-height:36px;padding:4px 10px;border:0;background:#fff;color:#20342a;white-space:nowrap;font-size:13px}
+#weather-periods button:hover,#weather-periods [aria-pressed=true]{background:#e8efe9}
+#weather-periods [aria-pressed=true]{font-weight:750}
+#weather-update{flex:1 1 220px;color:var(--muted);font-size:12px}
+#weather-source{color:var(--muted);font-size:12px;text-decoration:underline}
+.map-controls{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;padding:6px 10px calc(6px + 5pt);background:#fff;border-top:1px solid var(--line)}
+.zoom{display:flex;align-items:center;gap:6px;translate:0 5pt}
+.zoom button{display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;background:#fff}
+.zoom button::before,#zoom-in::after{content:"";grid-area:1/1;width:14px;height:3px;background:currentColor}
+#zoom-in::after{rotate:90deg}
+.zoom output{min-width:52px;text-align:center}
+.map-key{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;color:var(--muted)}
+.gray-key::before{content:"";display:inline-block;width:9px;height:9px;background:#b8bfbb;margin-right:5px}
+#legend b{color:#b11b2b}
+.ramp{display:inline-block;width:40px;height:9px;background:var(--weather-ramp)}
+aside{padding:16px}
+#map-view aside:not(:has(.place,#weather-result:not([hidden]),#more:not([hidden]),#peak-directory:not([hidden]))){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
+#peak-directory summary{cursor:pointer;font-weight:700}
+#peak-links{margin:8px 0;max-height:340px;overflow:auto;padding-inline-start:3em}
+#peak-links li::marker{font-variant-numeric:tabular-nums}
+#peak-links button{border:0;background:transparent;text-align:left;padding:4px;min-height:32px}
+#peak-directory:has(+.place-list .place){margin-bottom:12px}
+#selection-heading,#note-title{font-family:inherit;font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.025em;margin:0}
+.place-list{display:grid;gap:8px}
+.place{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:9px;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:8px 0;min-height:0;cursor:default;overflow:visible}
+.thumb{display:grid;width:54px;height:44px;place-items:end center;color:white;font-size:9px;border-radius:4px;background:#446357 url(sample-mountain.jpg) center/cover;text-shadow:0 1px 2px #000}
+.thumb.climbing,.thumb.crag{background-image:url(sample-activities.png);background-size:300% auto;background-position:center}
+.thumb.crag{background-position:right}
+.thumb.official{overflow:hidden;background:#e6ece6}
+.thumb.official img{display:block;width:100%;height:100%;object-fit:cover}
+.thumb.official img.full-photo{object-fit:contain}
+.thumb.unavailable{place-items:center;text-align:center;color:#385046;text-shadow:none}
+.thumb.map-link{place-items:center;background:#e7e9df;color:#385046;text-shadow:none;text-decoration:underline;text-underline-offset:2px;font-weight:700;font-size:11px}
+.place-source{display:inline-block;color:var(--muted);font-size:12px;text-decoration:underline;text-underline-offset:2px}
+.address{display:block;font-size:13px;overflow-wrap:anywhere}
+.gym-hours{margin-top:4px}
+.place-stats{display:block;margin-top:4px;font-size:13px;font-weight:650;color:#244c3f}
+.record-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.record-metrics select{width:100%;border:1px solid #b5c6bb;border-radius:4px;background:#fff;padding:7px}
+.gym-links{display:flex;gap:3px 9px;flex-wrap:wrap;margin-top:4px}
+.place-tools{display:flex;gap:5px;align-items:center}
+.place-tools label{display:grid;place-items:center;align-content:center;width:44px;min-height:44px;cursor:pointer;font-size:11px}
+.map-main input[type=checkbox]{translate:0 2pt}
+.place-tools input{width:19px;height:19px;accent-color:#225646}
+.place-tools button{min-width:44px;min-height:44px;padding:0 4px;font-size:13px}
+.place-tools button.has-note{background:#dceee2}
+.more{display:inline-block;margin-top:14px}
+#expanded-actions{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#expanded-actions h3{margin:0 0 8px;font-size:16px}
+.place-editor{grid-column:1/-1;display:grid;gap:8px;padding-top:6px;min-width:0}
+.place-editor input[type=file],#add-place input[type=file]{min-width:0}
+.place-note{margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.record-status,#add-place-status{color:#8a2530;font-size:13px}
+.record-status:empty,#add-place-status:empty{display:none}
+#add-place{display:grid;gap:8px;max-width:390px}
+label:not(.visit-label){display:grid;gap:4px}
+input:not([type=checkbox]),textarea{width:100%;border:1px solid #b5c6bb;border-radius:4px;padding:7px}
+dialog{width:min(440px,calc(100% - 24px));border:1px solid #b5c6bb;border-radius:8px}
+dialog::backdrop{background:#18352dcc}
+.actions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.map-footer{padding-block:18px;font-size:12px}
+.map-footer a{display:inline-block;margin-left:6px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:720px){
+  #map-view{grid-template-columns:minmax(0,1fr)}
+  #map{height:auto;aspect-ratio:700 / 540;touch-action:pan-y}
+  .mode-list{position:static;display:flex;gap:5px;overflow-x:auto;padding:7px;background:#fff;border-bottom:1px solid var(--line)}
+  .mode-list button{flex:1 0 auto;min-width:0;min-height:44px;padding-inline:7px;white-space:nowrap}
+  #weather-periods{position:relative;top:auto;left:auto;width:max-content;margin:7px 0 0 7px}
+  #weather-periods button{min-height:40px}
+}

@@ -1,0 +1,27 @@
+const forestPeaks = [
+  ["forest-강천산", "peaks", "강천산", "전북특별자치도 순창군 팔덕면, 전라남도 담양군 용면", 127.0490606, 35.40500569, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165873&ATTCH_FILE_MSTER_ID=FILEMSTER_00160494"],
+  ["git", "peaks", "깃대봉", "전라남도 신안군 흑산면 홍도", 125.201462, 34.706407, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165793&ATTCH_FILE_MSTER_ID=FILEMSTER_00160478"],
+  ["forest-내장산", "peaks", "내장산", "전북특별자치도 정읍시 내장동, 순창군 쌍치면·복흥면", 126.887979, 35.480575, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165768&ATTCH_FILE_MSTER_ID=FILEMSTER_00160473"],
+  ["forest-대둔산", "peaks", "대둔산", "충청남도 논산시 벌곡면·금산군 진산면, 전북특별자치도 완주군 운주면", 127.323266, 36.120811, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165763&ATTCH_FILE_MSTER_ID=FILEMSTER_00160472"],
+  ["forest-덕유산", "peaks", "덕유산", "전북특별자치도 무주군·장수군, 경상남도 거창군·함양군", 127.746346, 35.86139, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165733&ATTCH_FILE_MSTER_ID=FILEMSTER_00160466"],
+  ["dur", "peaks", "두륜산", "전라남도 해남군 삼산면·북일면·북평면·현산면", 126.619347, 34.480172, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165708&ATTCH_FILE_MSTER_ID=FILEMSTER_00160461"],
+  ["forest-마이산", "peaks", "마이산", "전북특별자치도 진안군 진안읍·마령면", 127.404768, 35.763047, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165678&ATTCH_FILE_MSTER_ID=FILEMSTER_00160455"],
+  ["forest-모악산", "peaks", "모악산", "전북특별자치도 김제시 금산면, 전주시 완산구, 완주군 구이면", 127.084284, 35.730559, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165653&ATTCH_FILE_MSTER_ID=FILEMSTER_00160450"],
+  ["mud", "peaks", "무등산", "광주광역시 북구·동구, 전라남도 담양군·화순군", 127.0089, 35.124, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165643&ATTCH_FILE_MSTER_ID=FILEMSTER_00160448"],
+  ["forest-민주지산", "peaks", "민주지산", "충청북도 영동군, 전북특별자치도 무주군, 경상북도 김천시", 127.849052, 36.040838, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165618&ATTCH_FILE_MSTER_ID=FILEMSTER_00160443"],
+  ["bang", "peaks", "방장산", "전라남도 장성군, 전북특별자치도 고창군 신림면·정읍시 입암면", 126.759914, 35.448686, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165613&ATTCH_FILE_MSTER_ID=FILEMSTER_00160442"],
+  ["baegam", "peaks", "백암산", "전북특별자치도 순창군 복흥면, 전라남도 장성군 북하면", 126.850833, 35.463721, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165583&ATTCH_FILE_MSTER_ID=FILEMSTER_00160436"],
+  ["baek", "peaks", "백운산(광양)", "전라남도 광양시 진상면·옥룡면·봉강면·다압면, 구례군 간전면", 127.621933, 35.107422, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165573&ATTCH_FILE_MSTER_ID=FILEMSTER_00160434"],
+  ["forest-변산", "peaks", "변산", "전북특별자치도 부안군 변산면, 상서면, 진서면", 126.531267, 35.681242, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165543&ATTCH_FILE_MSTER_ID=FILEMSTER_00160428"],
+  ["forest-선운산", "peaks", "선운산", "전북특별자치도 고창군 아산면·심원면·해리면", 126.571111, 35.508404, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165978&ATTCH_FILE_MSTER_ID=FILEMSTER_00160515"],
+  ["forest-운장산", "peaks", "운장산", "전북특별자치도 진안군 주천면, 부귀면, 정천면, 완주군 동상면", 127.357241, 35.911067, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165903&ATTCH_FILE_MSTER_ID=FILEMSTER_00160500"],
+  ["wol", "peaks", "월출산", "전라남도 영암군 영암읍·군서면·학산면, 강진군 성전면", 126.710414, 34.774408, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165868&ATTCH_FILE_MSTER_ID=FILEMSTER_00160493"],
+  ["forest-장안산", "peaks", "장안산", "전북특별자치도 장수군 장수읍, 계남면", 127.595822, 35.630085, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165823&ATTCH_FILE_MSTER_ID=FILEMSTER_00160484"],
+  ["forest-적상산", "peaks", "적상산", "전북특별자치도 무주군 적상면", 127.689708, 35.947729, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165798&ATTCH_FILE_MSTER_ID=FILEMSTER_00160479"],
+  ["jog", "peaks", "조계산", "전라남도 순천시 승주읍·송광면", 127.313568, 35.002569, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165773&ATTCH_FILE_MSTER_ID=FILEMSTER_00160474"],
+  // 지리산은 전라도 쪽 대표 지점인 구례 노고단 좌표로 표시한다.
+  ["forest-지리산", "peaks", "지리산", "지도 표시: 전남 구례군 산동면 노고단 · 산역: 전북 남원·전남 구례·경남 하동·산청·함양", 127.53225, 35.293706, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165718&ATTCH_FILE_MSTER_ID=FILEMSTER_00160463", "https://res.knps.or.kr/contents/T/serviceGuide.do?parkId=B01&prdDvCd=T&vrteId=TB013XXX01"],
+  ["cheon", "peaks", "천관산", "전라남도 장흥군 관산읍, 대덕읍", 126.916015, 34.532448, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165693&ATTCH_FILE_MSTER_ID=FILEMSTER_00160458"],
+  ["chuk", "peaks", "추월산", "전라남도 담양군 용면, 전북특별자치도 순창군 복흥면", 126.975611, 35.399282, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165638&ATTCH_FILE_MSTER_ID=FILEMSTER_00160447"],
+  ["pal", "peaks", "팔영산", "전라남도 고흥군 점암면, 영남면", 127.434072, 34.618308, "https://www.foresttrip.go.kr/com/cm/fileDownload.do?ATTCH_FILE_ID=165548&ATTCH_FILE_MSTER_ID=FILEMSTER_00160429"]
+];

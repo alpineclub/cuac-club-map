@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>C.U.A.C. — 산악회 활동 기록</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=home-nav-white">
+  <script src="app.js?v=natural-home" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a href="#home" class="identity"><img class="identity-mark" src="cuac-profile.jpg" width="36" height="36" alt=""><span><strong>C.U.A.C.</strong><small>조선대학교 산악회</small></span></a>
+      <nav aria-label="주 메뉴"><a href="#activities">최근 활동</a><a href="#schedule">일정</a><a href="#equipment">장비대여</a><a href="#school">등산학교</a><a href="#photos">사진</a></nav>
+    </div>
+  </header>
+  <main>
+    <section id="home" aria-labelledby="hero-title">
+      <div class="hero">
+        <video id="ridge-video" class="hero-video" data-src="seoraksan-motion.mp4" poster="seoraksan-tom-hill.jpg" autoplay muted loop playsinline preload="none" aria-hidden="true"></video>
+        <div class="wrap hero-inner">
+          <div class="hero-copy"><p class="club-name" lang="en">Chosun University Alpine Club</p><h1 id="hero-title">산악회 61주년</h1><p>산행, 클라이밍, 암벽등반의 기록</p><a class="hero-button" href="map/">지도 보기</a></div>
+          <p class="record-since">2026. 12. 18.부터 기록</p>
+          <p class="hero-location"><a href="https://unsplash.com/photos/mountain-ranges-bUhZj-B4lYs" title="사진: Tom Hill / Unsplash" target="_blank" rel="noreferrer">설악산국립공원</a></p>
+        </div>
+      </div>
+      <div class="wrap overview" aria-label="최근 3개월 활동 현황 예시">
+        <p class="overview-period">최근 <strong>3개월</strong></p>
+        <div><span>활동</span><strong>6회</strong></div><div><span>방문 장소</span><strong>3곳</strong></div><div><span>활동 앨범</span><strong>3개</strong></div>
+      </div>
+    </section>
+    <section id="activities" class="wrap content-section" aria-labelledby="activities-title" hidden>
+      <div class="section-head"><div><h2 id="activities-title">최근 활동</h2><p>아래는 활동 기록 예시입니다.</p></div><div class="filters" id="activity-filters" role="group" aria-label="활동 필터"></div></div>
+      <div class="cards" id="activity-list"></div>
+    </section>
+    <section id="places" class="place-section" aria-labelledby="places-title" hidden>
+      <div class="wrap content-section">
+        <div class="section-head"><div><h2 id="places-title">우리가 다녀온 곳</h2><p>방문 지도 · 위치와 기록은 예시입니다.</p></div><label class="sort">정렬 <select id="place-sort"><option value="visits">방문 많은 순</option><option value="rating">평점 높은 순</option></select></label></div>
+        <div class="map-sketch" aria-label="방문 장소 개략도"><button type="button" data-place="gym">실내 클라이밍장</button><button type="button" data-place="ridge">무등산</button><button type="button" data-place="crag">야외 암장</button></div>
+        <div class="places" id="place-list"></div>
+      </div>
+    </section>
+    <section id="photos" class="wrap content-section" aria-labelledby="photos-title" hidden>
+      <div class="section-head"><div><h2 id="photos-title">사진 앨범</h2><p>사진을 누르면 크게 볼 수 있습니다.</p></div></div>
+      <div class="cards photo-cards" id="photo-list"></div>
+    </section>
+    <section id="equipment" class="wrap content-section" aria-labelledby="equipment-title" hidden>
+      <div class="section-head"><div><h2 id="equipment-title">장비대여</h2><p>동아리방 장비 현황 · 예시</p></div></div>
+      <ul class="sketch-list"><li><strong>클라이밍화</strong><span>255mm · 대여 가능</span></li><li><strong>헬멧</strong><span>조절형 · 대여 중</span></li><li><strong>하네스</strong><span>M · 대여 가능</span></li></ul>
+    </section>
+    <section id="school" class="wrap content-section" aria-labelledby="school-title" hidden>
+      <div class="section-head"><div><h2 id="school-title">등산학교</h2><p>교육 일정 · 예시</p></div></div>
+      <ul class="sketch-list"><li><strong>산악연맹 등산학교 · 기초반</strong><span>1월 23일 · 일정 확인 중</span></li></ul>
+    </section>
+    <section id="schedule" class="wrap content-section" aria-labelledby="schedule-title" hidden>
+      <div class="section-head"><div><h2 id="schedule-title">일정</h2><p>다가오는 모임 · 예시</p></div></div>
+      <ul class="sketch-list"><li><strong>1월 9일 · 실내 볼더링</strong><span>참가 신청 중</span></li><li><strong>1월 16일 · OB 교류 산행</strong><span>장소 조율 중</span></li></ul>
+    </section>
+  </main>
+  <footer hidden><div class="wrap footer-inner"><strong>C.U.A.C.</strong><small>목업 · 활동 기록과 수치는 예시입니다. 이미지는 시안용입니다.</small><a href="#home">홈으로 <span aria-hidden="true">↑</span></a></div></footer>
+  <dialog id="detail" aria-labelledby="detail-title"><form method="dialog"><button class="close" aria-label="닫기">×</button></form><div id="detail-content"></div></dialog>
+</body>
+</html>
