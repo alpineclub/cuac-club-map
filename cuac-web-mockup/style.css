@@ -184,21 +184,24 @@ body:has(#home:not([hidden])) .masthead{
   border-color:transparent;
   text-shadow:0 1px 3px #17231e;
 }
-body:has(#home:not([hidden])) .masthead .identity{
+.masthead .identity{
   transform:translate(-18px,2pt) scale(1.03);
   transform-origin:left center;
 }
-body:has(#home:not([hidden])) .masthead nav a{
+.masthead nav a{
   color:#fff;
   font-size:1.331em;
   min-height:58.564px;
   padding:11.979px 10.662px;
-  border-radius:3px;
 }
-body:has(#home:not([hidden])) .masthead nav{gap:12px}
-body:has(#home:not([hidden])) .masthead nav a::before{content:none}
-body:has(#home:not([hidden])) .masthead nav a:is(:hover,:focus-visible){
+.masthead nav{gap:12px}
+.masthead nav a::before{
+  inset-inline:3px;
+  height:1.75em;
   background:#fff;
+}
+.masthead nav a[aria-current="page"]{border-bottom-color:#e9e5d6}
+.masthead nav a:is(:hover,:focus-visible){
   color:#000;
   text-shadow:none;
 }
@@ -223,14 +226,15 @@ body:has(#home:not([hidden])) .masthead nav a:is(:hover,:focus-visible){
   #home .hero-button{transition:transform 150ms ease-out}
 }
 @media (min-width:761px){
-  body:has(#home:not([hidden])) .masthead-inner,#home .hero-inner{
+  .masthead-inner,#home .hero-inner{
     width:calc(100% - 2 * clamp(42px,4.8vw,88px));
   }
   #home .hero-copy{padding-inline-start:clamp(10px,1.2vw,24px)}
 }
 @media(max-width:760px){
-  body:has(#home:not([hidden])) .masthead .identity{transform:translate(-12px,2pt) scale(1.03)}
-  body:has(#home:not([hidden])) .masthead nav{gap:4px}
-  body:has(#home:not([hidden])) .masthead nav a{min-height:48.4px;padding:3.993px 3.3px}
+  .masthead .identity{transform:translate(-12px,2pt) scale(1.03)}
+  .masthead nav{gap:4px}
+  .masthead nav a{min-height:48.4px;padding:3.993px 3.3px}
+  .masthead nav a::before{inset-inline:-1px}
   #home .hero-inner{padding-top:var(--header-height)}
 }
