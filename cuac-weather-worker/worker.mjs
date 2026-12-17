@@ -46,7 +46,7 @@ async function stationForecast(station, now) {
   const data = /const rawDailyItems\s*=\s*(\[[\s\S]*?\]);/.exec(html);
   if (!data) throw new Error("Missing forecast for " + name);
   const forecast = getPeriods(JSON.parse(data[1]), now);
-  if (Object.keys(forecast).length !== periods.length) throw new Error("Incomplete forecast for " + name);
+  if (!forecast.pm || !forecast.tomorrow) throw new Error("Missing afternoon or next-day forecast for " + name);
   return { code, region, name, lon, lat, station: station.station, periods: forecast };
 }
 
@@ -79,18 +79,31 @@ export async function refresh(store, now = new Date()) {
   const afterDailyRefresh = saved && Number(new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Seoul", hour: "2-digit", hourCycle: "h23"
   }).format(new Date(saved.updatedAt))) >= 6;
-  if (saved?.date === date && afterDailyRefresh && !saved.failed.length && saved.warnings !== null) return saved;
+  if (saved?.date === date && afterDailyRefresh && !saved.failed.length &&
+      saved.warnings !== null && saved.stations.every(station => station.periods.am && !station.periods.am.carried)) return saved;
   const stations = [];
   const failed = [];
+  const yesterday = dateFormat.format(new Date(now.getTime() - 86400000));
+  const previousPeriods = new Map(saved?.stations.map(station => [station.code, station.periods]));
   for (let index = 0; index < stationRegistry.length; index += 5) {
     const batch = stationRegistry.slice(index, index + 5);
     const results = await Promise.allSettled(batch.map(station => stationForecast(station, now)));
     results.forEach((result, offset) => {
-      if (result.status === "fulfilled") stations.push(result.value);
-      else failed.push(batch[offset].name);
+      if (result.status !== "fulfilled") {
+        failed.push(batch[offset].name);
+        return;
+      }
+      const station = result.value;
+      const previous = previousPeriods.get(station.code);
+      if (!station.periods.am && saved?.date === date && previous?.am) {
+        station.periods.am = previous.am;
+      } else if (!station.periods.am && saved?.date === yesterday && previous?.tomorrow) {
+        station.periods.am = { ...previous.tomorrow, carried: true };
+      }
+      stations.push(station);
     });
   }
-  if (stations.length < stationRegistry.length * 0.9) throw new Error("KMA forecast collection incomplete");
+  if (stations.length < stationRegistry.length * 0.9) throw new Error("KMA forecast collection incomplete: "+stations.length+"/"+stationRegistry.length);
   const warnings = await activeWarnings(now, stations).catch(() => null);
   if (saved?.date === date && (saved.stations.length > stations.length ||
     (saved.stations.length === stations.length && saved.warnings !== null && warnings === null))) return saved;

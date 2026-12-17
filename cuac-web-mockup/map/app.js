@@ -287,6 +287,7 @@ function weatherText(forecast){
   const {station,temperature,condition,precipitation,hour,warning}=forecast;
   const time=hour===null?(weatherPeriod==="pm"?"일 최고기온":"일 최저기온"):`${String(hour).padStart(2,"0")}:00 예보`;
   return `${station.name} ${station.station} · ${temperature}°C · ${condition} · ${time}`+
+    (forecast.carried?" · 전날 발표 예보":"")+
     (precipitation&&precipitation!==condition?" · 시간대 강수 "+precipitation:"")+
     (warning?" · 수집 시점 특보 "+warning:"");
 }

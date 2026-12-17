@@ -1,6 +1,6 @@
 # C.U.A.C. 활동 기록 사이트
 
-GitHub Pages는 `cuac-web-mockup/` 폴더를 게시한다. GitHub Actions는 한국시간 매일 오전 6시에 기상청 동네예보를 수집하고 사이트를 다시 게시한다. 예약 시작과 실제 반영 사이에는 GitHub 작업 대기와 수집 시간이 걸릴 수 있다.
+GitHub Pages는 `cuac-web-mockup/` 폴더를 게시한다. GitHub Actions는 한국시간 매일 오전 6시를 중심으로 기상청 동네예보를 수집하고 사이트를 다시 게시한다. 오전 5시 45분에 먼저 수집하고 6시 15분에 누락을 보완한다. 실행 시각은 GitHub 대기열에 따라 늦어질 수 있다. 당일 오전 예보가 응답에서 빠지면 같은 날에 저장한 예보 또는 전날 발표된 해당 날짜의 오전 예보를 사용한다.
 
 - Pages 설정에서 배포 원본을 **GitHub Actions**로 선택한다.
 - 첫 게시 및 수동 검증은 **Actions → Publish club site and weather → Run workflow**에서 할 수 있다.
