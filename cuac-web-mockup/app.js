@@ -64,7 +64,7 @@ function updateNavigation() {
   const sections = [...document.querySelectorAll("main > section")];
   const active = sections.find(section => "#" + section.id === location.hash) ?? byId("home");
   for (const section of sections) section.hidden = section !== active;
-  document.querySelector("footer").hidden = active.id === "home";
+  document.querySelector("footer").hidden = active.id === "home" || active.id === "activities";
   for (const link of document.querySelectorAll("nav a")) {
     if (link.hash === "#" + active.id) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
