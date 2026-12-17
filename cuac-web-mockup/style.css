@@ -78,7 +78,6 @@ dialog .visual{height:min(47vh,320px)}
 @media(max-width:550px){:root{--header-height:66px}.identity-mark{width:27px;height:27px}}
 [hidden]{display:none!important}
 .hero-inner{position:relative}
-.record-since{position:absolute;top:14px;right:0;color:#fffdf5;padding:3px 8px;font-size:13px;text-shadow:0 1px 3px #17241d,0 0 7px #17241d}
 .map-sketch{min-height:165px;display:flex;align-items:center;justify-content:space-evenly;gap:8px;margin-bottom:18px;padding:12px;background:repeating-radial-gradient(ellipse at 68% 36%,#e4eadb 0 12px,#dae3d2 13px 14px);border:1px solid var(--line);border-radius:8px}
 .map-sketch button{background:var(--forest);color:#fff;border:0;border-radius:20px;min-height:44px;padding:6px 12px;cursor:pointer}
 .map-sketch button:nth-child(2){align-self:flex-start;margin-top:12px}
@@ -159,14 +158,20 @@ html{scroll-padding-top:var(--header-height)}
 }
 .masthead{background:#19242b}
 #home{background:#eef0ee}
-#home .hero h1{font-family:inherit;font-weight:750;letter-spacing:-.06em;color:#f4f8fa}
+#home .hero h1{
+  font-family:"Noto Serif KR","Batang","Nanum Myeongjo",serif;
+  font-size:clamp(42px,5.1vw,76px);
+  font-weight:650;
+  letter-spacing:-.045em;
+  color:#faf8ef;
+}
+#home .club-name{font-family:Georgia,serif;font-size:17px;color:#f7f4e7}
+#home .hero-copy>p:not(.club-name){font-weight:400}
 #home .hero{background-image:url('seoraksan-tom-hill.jpg');background-position:center 52%}
-#home .hero-button{min-width:95.2px;min-height:40.8px;padding:6px 12px;font-size:18.4px;background:#e5d8c4;color:#40291d;border-color:#cec0aa}
-#home .hero-button:hover{background:#efe4d3;border-color:#ded0bc}
 #home .hero-video{object-position:center 52%;filter:none}
 #home .overview strong{color:#263e56}
 #home .overview-period strong{font-size:1.2em;color:inherit}
-.hero-location{position:absolute;right:0;bottom:14px;color:#fffdf5;font-size:12px;text-shadow:0 1px 3px #17241d,0 0 7px #17241d}
+.hero-location{position:absolute;right:0;bottom:14px;color:#fffdf5;font-size:14.4px;text-shadow:0 1px 3px #17241d,0 0 7px #17241d}
 @media(max-width:760px){
   #home .hero{background-position:57% 52%}
   #home .hero-video{object-position:57% 52%}
@@ -200,26 +205,28 @@ body:has(#home:not([hidden])) .masthead nav a:is(:hover,:focus-visible){
 #home{min-height:100svh}
 #home .overview{display:none}
 #home .hero::after{background:linear-gradient(180deg,#14251e9c,transparent 145px),var(--hero-shade)}
-#home .record-since{
-  top:calc(var(--header-height) + 10px);
-  color:#f8f6eb;
-  text-shadow:0 1px 4px #17231e;
-}
 #home .hero-button{
   min-width:104.72px;
   min-height:44.88px;
   padding:6.6px 13.2px;
-  font-size:20.24px;
-  background:transparent;
-  color:#fff;
-  border:0;
-  box-shadow:none;
-  text-shadow:0 1px 3px #17231e;
-}
-#home .hero-button:is(:hover,:focus-visible){
+  font-size:18px;
+  font-weight:650;
   background:#fff;
   color:#000;
-  text-shadow:none;
+  border:0;
+  transform-origin:left center;
+}
+@media (hover:hover){
+  #home .hero-button:hover{transform:scale(1.25)}
+}
+@media (prefers-reduced-motion:no-preference){
+  #home .hero-button{transition:transform 150ms ease-out}
+}
+@media (min-width:761px){
+  body:has(#home:not([hidden])) .masthead-inner,#home .hero-inner{
+    width:calc(100% - 2 * clamp(42px,4.8vw,88px));
+  }
+  #home .hero-copy{padding-inline-start:clamp(10px,1.2vw,24px)}
 }
 @media(max-width:760px){
   body:has(#home:not([hidden])) .masthead .identity{transform:translate(-12px,2pt) scale(1.03)}
