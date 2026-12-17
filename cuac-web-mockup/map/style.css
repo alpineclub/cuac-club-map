@@ -27,26 +27,30 @@ body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png
 .weather-badge polygon{fill:#fff;stroke:#20252c;stroke-width:1.2;vector-effect:non-scaling-stroke}
 .weather-badge{pointer-events:auto;cursor:pointer}
 .weather-badge text{fill:#18212b}
-.weather-name{font-weight:550}
-.weather-degrees{font-weight:700;font-variant-numeric:tabular-nums}
+.weather-name{font-weight:500}
+.weather-degrees{font-weight:600;font-variant-numeric:tabular-nums}
 .weather-divider{stroke:#9ba7b4;stroke-width:1;vector-effect:non-scaling-stroke}
 .weather-glyph{fill:#52667d;font-family:"Segoe UI Symbol",sans-serif}
 .weather-sun{fill:#9e5300}
 .weather-alert{fill:#a12236;font-weight:800}
 [data-map-mode=weather] .canvas{background:#d0dee7}
-[data-map-mode=weather] .map-main{--accent:#dce8ff}
+[data-map-mode=weather] .map-main{
+  --accent:#dce8ff;
+  font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",sans-serif;
+}
+[data-map-mode=weather] .map-heading h1{font-family:inherit;font-weight:700;letter-spacing:-.02em}
 [data-map-mode=weather] #map-view aside{padding:8px}
 #weather-panel{padding:10px 8px 8px}
-#weather-panel h2{font-size:clamp(24px,3vw,37px);letter-spacing:-.045em;line-height:1.18;color:#121b29}
+#weather-panel h2{margin:0;font-family:inherit;font-size:clamp(20px,2.1vw,26px);font-weight:700;line-height:1.35;letter-spacing:-.02em;color:#121b29}
 #weather-panel #weather-periods{position:static;width:100%;margin:10px 0;padding:0;border-bottom:1px solid #bbc7d4;border-radius:0}
 #weather-panel #weather-periods button{flex:1;color:#233852;border-bottom:3px solid transparent;border-radius:0;padding-inline:4px}
 #weather-panel #weather-periods button:hover{background:#f0f5ff}
 #weather-panel #weather-periods [aria-pressed=true]{border-bottom-color:#1957cf;background:#fff}
 #weather-result{display:block;background:#1957cf;color:white;padding:10px;overflow-wrap:anywhere}
 .weather-reading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:clamp(44px,6vw,76px);line-height:1;margin-bottom:8px}
-.weather-reading strong{font-size:clamp(36px,5vw,62px);letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.weather-reading strong{font-size:clamp(32px,4vw,48px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .weather-reading-icon{font:clamp(27px,4vw,44px)/1 "Segoe UI Symbol",sans-serif}
-.weather-reading-place{font-size:20px}
+.weather-reading-place{font-size:18px;font-weight:600}
 #weather-result small{display:block;margin-top:4px;color:#fff;font-size:13px}
 @media(max-width:720px){
   #weather-panel{padding:8px 6px 6px}
@@ -69,7 +73,7 @@ button:hover:not(:disabled){background:#efe4d3}
 #weather-periods{position:absolute;z-index:1;top:10px;left:10px;display:flex;align-items:center;padding:3px;border-radius:6px;background:#fff}
 #weather-periods button{min-height:36px;padding:4px 10px;border:0;background:#fff;color:#20342a;white-space:nowrap;font-size:13px}
 #weather-periods button:hover,#weather-periods [aria-pressed=true]{background:#e8efe9}
-#weather-periods [aria-pressed=true]{font-weight:750}
+#weather-periods [aria-pressed=true]{font-weight:700}
 #weather-update{flex:1 1 220px;color:var(--muted);font-size:12px}
 #weather-source{color:var(--muted);font-size:12px;text-decoration:underline}
 .map-controls{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;padding:6px 10px calc(6px + 5pt);background:#fff;border-top:1px solid var(--line)}
