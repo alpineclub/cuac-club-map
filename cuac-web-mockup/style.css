@@ -360,16 +360,16 @@ body:has(#home:not([hidden])) .masthead{
 
 .club-site:has(#club-footer:not([hidden])) { display: flex; flex-direction: column; min-height: 100svh; background: #fff; }
 .club-site:has(#club-footer:not([hidden])) > main { flex: 1 0 auto; }
-#club-footer .footer-inner { min-height: 68.4px; }
+#club-footer .footer-inner { min-height: 68.4px; justify-content: center; gap: clamp(16px, 3vw, 40px); }
 #club-footer .footer-inner > strong { font-size: 21.6px; }
-#club-footer .footer-contact { display: grid; gap: 2px; text-align: right; font-style: normal; font-size: 14px; line-height: 1.5; }
+#club-footer .footer-contact { display: grid; gap: 2px; text-align: left; font-style: normal; font-size: 14px; line-height: 1.5; }
 #club-footer .footer-contact a { text-underline-offset: 3px; }
 @media (max-width: 760px) {
   #club-footer .footer-inner { padding-block: 10px; }
 }
 @media (max-width: 650px) {
-  #club-footer .footer-inner { flex-direction: column; align-items: flex-start; gap: 6px; }
-  #club-footer .footer-contact { text-align: left; font-size: 13px; }
+  #club-footer .footer-inner { flex-direction: column; align-items: center; gap: 4px; }
+  #club-footer .footer-contact { text-align: center; font-size: 13px; }
 }
 
 .schedule-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 28px; margin-top: 16px; }
@@ -412,25 +412,30 @@ body:has(#home:not([hidden])) .masthead{
 #gallery-message:empty { display: none; }
 #gallery-delete { margin-right: auto; color: #872533; }
 
-/* Photo header preview, scoped to the schedule page. */
-.club-site:has(#schedule:not([hidden])) .masthead {
+/* Photo headers for the five club pages. */
+.club-site:has(#activities:not([hidden])) { --club-cover: url("map/backgrounds/mudeungsan.webp"); --club-cover-y: 53%; }
+.club-site:has(#schedule:not([hidden])) { --club-cover: url("map/backgrounds/deogyusan.webp"); --club-cover-y: 62%; }
+.club-site:has(#equipment:not([hidden])) { --club-cover: url("map/backgrounds/indoor-climbing.webp"); --club-cover-y: 46%; }
+.club-site:has(#school:not([hidden])) { --club-cover: url("map/backgrounds/wolchulsan.webp"); --club-cover-y: 48%; }
+.club-site:has(#photos:not([hidden])) { --club-cover: url("seoraksan-tom-hill.jpg"); --club-cover-y: 48%; }
+.club-site:has(.club-section:not([hidden])) .masthead {
   position: absolute;
   inset: 0 0 auto;
   background: transparent;
   border: 0;
   text-shadow: 0 1px 3px #101c24a6;
 }
-.club-site:has(#schedule:not([hidden])) .masthead :is(.identity small, nav a:not(:hover, :focus-visible)) {
+.club-site:has(.club-section:not([hidden])) .masthead :is(.identity small, nav a:not(:hover, :focus-visible)) {
   color: #fff;
 }
-.club-site:has(#schedule:not([hidden])) > main::before {
+.club-site:has(.club-section:not([hidden])) > main::before {
   content: "";
   display: block;
-  height: clamp(146px, 14vw, 180px);
+  height: clamp(116.8px, 11.2vw, 144px);
   background: #263b43;
-  background-image: linear-gradient(180deg, #101c24b5, #111f2833), url("map/backgrounds/deogyusan.webp");
-  background-position: center, center 62%;
+  background-image: linear-gradient(180deg, #101c24c9, #111f2840), var(--club-cover);
+  background-position: center, center var(--club-cover-y);
   background-size: cover;
   background-repeat: no-repeat;
 }
-.club-site #schedule { padding-top: 30px; }
+.club-site .club-section { padding-top: 30px; }
