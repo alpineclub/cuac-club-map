@@ -1,12 +1,12 @@
 [hidden]{display:none!important}
-.map-main{padding-block:clamp(24px,4vw,48px);min-height:calc(100svh - var(--header-height))}
+.map-main{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",sans-serif;padding-block:clamp(24px,4vw,48px);min-height:calc(100svh - var(--header-height))}
 body[data-map-mode]{background:#293338;background-image:linear-gradient(180deg,#121e2570,#121e2540 60%,#121e2570),var(--mountain-photo);background-position:center,center 48%;background-size:cover;background-repeat:no-repeat}
 [data-map-mode=peaks]{--mountain-photo:url("backgrounds/everest.webp")}
 body[data-map-mode=weather]{--mountain-photo:url("backgrounds/weather-clouds.webp");background-size:cover,auto clamp(720px,100svh,1050px);background-position:center,right top;background-color:#142c46}
 [data-map-mode=gwangju]{--mountain-photo:url("backgrounds/mudeung-columns.webp")}
 body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png");background-image:linear-gradient(180deg,#121e2559,#121e251a 55%,#121e2550),var(--mountain-photo);background-position:center,center 42%}
 .map-heading{margin-bottom:20px}
-.map-heading h1{font:750 clamp(30px,4vw,48px)/1.15 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.06em;margin:0;color:#fff;text-shadow:0 1px 5px #131e25}
+.map-heading h1{font-family:inherit;font-size:clamp(30px,4vw,48px);font-weight:700;line-height:1.15;letter-spacing:-.02em;margin:0;color:#fff;text-shadow:0 1px 5px #131e25}
 #official-count{flex-basis:100%;text-align:right;color:var(--muted);font-size:11px}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .map-heading p,#selection-status,#list-summary,.address{color:var(--muted)}
@@ -34,11 +34,7 @@ body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png
 .weather-sun{fill:#9e5300}
 .weather-alert{fill:#a12236;font-weight:800}
 [data-map-mode=weather] .canvas{background:#d0dee7}
-[data-map-mode=weather] .map-main{
-  --accent:#dce8ff;
-  font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",sans-serif;
-}
-[data-map-mode=weather] .map-heading h1{font-family:inherit;font-weight:700;letter-spacing:-.02em}
+[data-map-mode=weather] .map-main{--accent:#dce8ff}
 [data-map-mode=weather] #map-view aside{padding:8px}
 #weather-panel{padding:10px 8px 8px}
 #weather-panel h2{margin:0;font-family:inherit;font-size:clamp(20px,2.1vw,26px);font-weight:700;line-height:1.35;letter-spacing:-.02em;color:#121b29}
