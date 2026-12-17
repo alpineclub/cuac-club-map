@@ -145,6 +145,19 @@ function makeCityTiles(radius,prefix){
   return cells;
 }
 const cityTiles=makeCityTiles(2.6,"district-");
+const weatherRadius=23;
+const weatherTiles=[];
+for(let row=Math.floor(firstRow*radius/weatherRadius);25+row*1.5*weatherRadius<510;row++){
+  const y=25+row*1.5*weatherRadius;
+  for(let col=0;col<Math.ceil(columnCount*radius/weatherRadius);col++){
+    const x=17+Math.sqrt(3)*weatherRadius*(col+Math.abs(row%2)/2);
+    const region=regionAt(x,y,regions);
+    if(region) weatherTiles.push({id:"weather-"+row+"-"+col,x,y,region,row,col,radius:weatherRadius});
+  }
+}
+const weatherNames=new Map([["광산구","광주"],["전주시완산구","전주"],["군산시","군산"],["남원시","남원"],
+  ["무주군","무주"],["목포시","목포"],["순천시","순천"],["여수시","여수"],["해남군","해남"],
+  ["고흥군","고흥"],["담양군","담양"],["고창군","고창"],["완도군","완도"],["영광군","영광"]]);
 function priorPosition(id){
   const oldCell=/^(gw-|gwangju-)?(-?\d+)-(\d+)$/.exec(id);
   if(!oldCell) return null;
@@ -165,7 +178,7 @@ function nearest(x,y,options=tiles){
   return best;
 }
 function cityMode(){return mode==="gwangju"||mode==="climbing";}
-function eligible(){return cityMode()?cityTiles:tiles;}
+function eligible(){return mode==="weather"?weatherTiles:cityMode()?cityTiles:tiles;}
 const mappedPlaces=new Map(examples.map(place=>{
   const {x,y}=project(place.lon,place.lat);
   const cells=place.mode==="peaks"?tiles:cityTiles;
@@ -257,26 +270,28 @@ function contextGrid(polygons,cells,originX,originY,radius,padding){
   return shapes.join("");
 }
 const regionalBackdrop=contextGrid(Object.values(nearbyRegions).flat(),tiles,17,25,radius,420);
+const weatherBackdrop=contextGrid(Object.values(nearbyRegions).flat(),weatherTiles,17,25,weatherRadius,420);
+const weatherBorders=tileBorders(weatherTiles,()=>true);
 const cityBackdrop=contextGrid(regions["South Jeolla"],cityTiles,cityLeft,cityTop,cityTiles[0].radius,38);
 function showBoundaries(){
-  const context=cityMode()?cityBackdrop:regionalBackdrop;
+  const context=mode==="weather"?weatherBackdrop:cityMode()?cityBackdrop:regionalBackdrop;
   by("surroundings").replaceChildren(element("path",{d:context,class:"context-land"}));
-  const border=element("path",{d:cityMode()?districtBorders:regionalBorders,class:"admin-edge hex-border"});
-  const names=(cityMode()?districtNames:regionNames).map(([name,lon,lat])=>{
+  const border=element("path",{d:mode==="weather"?weatherBorders:cityMode()?districtBorders:regionalBorders,class:"admin-edge hex-border"});
+  const names=(mode==="weather"?[]:cityMode()?districtNames:regionNames).map(([name,lon,lat])=>{
     const {x,y}=project(lon,lat);
     return element("text",{x,y,class:"admin-name"},name);
   });
   by("boundaries").replaceChildren(border,...names);
 }
 let weatherPeriod="am", weatherSnapshot=null, weatherRequest=null, weatherError=false;
-let weatherCells=new Map();
+let weatherCells=new Map(), weatherLabels=new Map(), weatherWarnings=new Map();
 const koreaDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"});
 const weatherTime=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
 function weather(cell){
   const station=weatherCells.get(cell.id);
   const forecast=station?.periods[weatherPeriod];
   if(!forecast||weatherSnapshot?.date!==koreaDate.format()) return null;
-  return {...forecast,station,warning:weatherSnapshot.warnings?.[station.code]?.join(" · ")};
+  return {...forecast,station,warning:weatherWarnings.get(cell.id)||weatherSnapshot.warnings?.[station.code]?.join(" · ")};
 }
 function temperatureColor(temperature){
   const fraction=Math.max(0,Math.min(1,(temperature+12)/48));
@@ -294,7 +309,7 @@ function weatherText(forecast){
 function updateWeatherDisplay(){
   if(mode!=="weather") return;
   const fresh=weatherSnapshot?.date===koreaDate.format();
-  const temperatures=tiles.map(cell=>weather(cell)?.temperature).filter(Number.isFinite);
+  const temperatures=weatherTiles.map(cell=>weather(cell)?.temperature).filter(Number.isFinite);
   by("weather-key").hidden=!temperatures.length;
   if(temperatures.length){
     const low=Math.min(...temperatures),high=Math.max(...temperatures);
@@ -327,8 +342,32 @@ function loadWeather(){
   })()
     .then(snapshot=>{
       const stations=snapshot.stations.map(station=>({...station,...project(station.lon,station.lat)}));
-      const byRegion=new Map(Object.keys(regions).map(region=>[region,stations.filter(station=>station.region===region)]));
-      weatherCells=new Map(tiles.map(cell=>[cell.id,nearest(cell.x,cell.y,byRegion.get(cell.region)??[])]));
+      const representatives=stations.filter(station=>weatherNames.has(station.name));
+      const byRegion=new Map(Object.keys(regions).map(region=>{
+        const regional=representatives.filter(station=>station.region===region);
+        return [region,regional.length?regional:stations.filter(station=>station.region===region)];
+      }));
+      weatherCells=new Map(weatherTiles.map(cell=>[cell.id,nearest(cell.x,cell.y,byRegion.get(cell.region))??nearest(cell.x,cell.y,stations)]));
+      weatherWarnings=new Map();
+      for(const station of stations){
+        const warnings=snapshot.warnings?.[station.code];
+        if(!warnings?.length) continue;
+        const related=weatherTiles.filter(cell=>cell.region===station.region);
+        const cell=nearest(station.x,station.y,related.length?related:weatherTiles);
+        const warning=station.name+" "+warnings.join(" · ");
+        weatherWarnings.set(cell.id,[weatherWarnings.get(cell.id),warning].filter(Boolean).join(" · "));
+      }
+      const gwangju=representatives.find(station=>station.name==="광산구");
+      if(gwangju&&!weatherTiles.some(cell=>weatherCells.get(cell.id)?.code===gwangju.code)){
+        weatherCells.set(nearest(gwangju.x,gwangju.y,weatherTiles).id,gwangju);
+      }
+      weatherLabels=new Map();
+      for(const station of [...representatives].sort((a,b)=>[...weatherNames.keys()].indexOf(a.name)-[...weatherNames.keys()].indexOf(b.name))){
+        const cells=weatherTiles.filter(cell=>weatherCells.get(cell.id)?.code===station.code);
+        const labelCell=nearest(station.x,station.y,cells.filter(cell=>!weatherTiles.some(other=>
+          weatherLabels.has(other.id)&&Math.abs(other.x-cell.x)<88/fitScale&&Math.abs(other.y-cell.y)<26/fitScale)));
+        if(labelCell) weatherLabels.set(labelCell.id,weatherNames.get(station.name));
+      }
       weatherSnapshot=snapshot;
       weatherError=false;
     }).catch(()=>{weatherError=true;})
@@ -362,11 +401,10 @@ function renderMap(){
       "aria-pressed":String(selected?.id===cell.id),tabindex:places.length||selected?.id===cell.id||mode==="weather"&&cell===visible[Math.floor(visible.length/2)]?0:-1,"data-cell":cell.id,
       class:"tile"+(places.length?" has-places":"")});
     shapes.append(tile);
-    if(climate?.warning||climate?.precipitation){
-      const snow=climate.precipitation.includes("눈")&&!climate.precipitation.includes("비");
-      labels.append(element("text",{x:cell.x,y:cell.y+5/fitScale,class:climate.warning?"hazard":"rain"},climate.warning?"×":snow?"❄":"☂"));
-    } else if(/구름\s*많음/.test(climate?.condition??"")){
-      labels.append(element("text",{x:cell.x,y:cell.y+5/fitScale,class:"cloud","aria-hidden":"true"},"☁︎"));
+    if(mode==="weather"){
+      const name=weatherLabels.get(cell.id);
+      if(name&&climate) labels.append(weatherBadge(cell,climate,name));
+      else if(climate?.warning) labels.append(element("text",{x:cell.x,y:cell.y+5/fitScale,class:"hazard"},"×"));
     } else if(places.length){
       const count=mode==="peaks"?places.filter(place=>place.officialPeak).length:places.length;
       if(count) labels.append(element("text",{x:cell.x,y:cell.y+4/fitScale,class:"pin-label"},count));
@@ -375,6 +413,21 @@ function renderMap(){
   by("cells").replaceChildren(shapes);
   by("labels").replaceChildren(labels);
 }
+function weatherBadge(cell,forecast,name){
+  const compact=matchMedia("(max-width:720px)").matches;
+  const size=compact?16:15, width=(size*5.25)/fitScale, height=(size*1.5)/fitScale;
+  const glyph=forecast.warning?"×":forecast.precipitation
+    ? (forecast.precipitation.includes("눈")&&!forecast.precipitation.includes("비")?"❄":"☂")
+    : /맑음/.test(forecast.condition)?"☀︎":"☁︎";
+  const group=element("g",{class:"weather-badge","data-weather-cell":cell.id,transform:`translate(${cell.x},${cell.y})`});
+  group.append(element("rect",{x:-width/2,y:-height/2,width,height,rx:3/fitScale}));
+  const label=element("text",{y:0,"dominant-baseline":"central","font-size":size/fitScale,"text-anchor":"middle"});
+  label.append(element("tspan",{class:forecast.warning?"weather-alert":"weather-glyph"},glyph),
+    element("tspan",{},` ${name} │ `),element("tspan",{class:"weather-degrees"},forecast.temperature+"°"));
+  group.append(label);
+  return group;
+}
+matchMedia("(max-width:720px)").addEventListener("change",()=>{if(mode==="weather")renderMap();});
 function updateTransform(){
   by("world").setAttribute("transform","translate("+(350+offset.x)+" "+(270+offset.y)+") scale("+(scale*fitScale)+") translate("+(-fitCenter.x)+" "+(-fitCenter.y)+")");
   by("zoom-value").textContent=Math.round(scale*100)+"%";
@@ -383,7 +436,7 @@ function updateTransform(){
 }
 function resetCamera(){
   const westIslands=project(125.75,34.5).x;
-  const frame=cityMode()?cityTiles:mode==="peaks"?tiles:tiles.filter(t=>t.x>=westIslands);
+  const frame=mode==="weather"?weatherTiles.filter(t=>t.x>=westIslands):eligible();
   const left=Math.min(...frame.map(t=>t.x-t.radius));
   const right=Math.max(...frame.map(t=>t.x+t.radius));
   const top=Math.min(...frame.map(t=>t.y-t.radius));
@@ -419,7 +472,10 @@ function select(id){
   svg.querySelector('[data-cell="'+id+'"]')?.setAttribute("aria-pressed","true");
   renderSelection();
 }
-svg.addEventListener("click",e=>{if(!moved&&e.target.dataset.cell) select(e.target.dataset.cell);});
+svg.addEventListener("click",event=>{
+  const id=event.target.dataset.cell??event.target.closest("[data-weather-cell]")?.dataset.weatherCell;
+  if(!moved&&id) select(id);
+});
 svg.addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.dataset.cell){e.preventDefault();select(e.target.dataset.cell);}
   const direction={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
@@ -735,7 +791,18 @@ function renderSelection(){
   if(mode==="weather"){
     const c=selected&&weather(selected);
     by("selection-status").textContent=selected?weatherText(c):"지도에서 구역을 선택하면 동네예보가 나옵니다.";
-    by("weather-result").textContent=selected?by("selection-status").textContent:"";
+    by("weather-result").replaceChildren();
+    if(selected){
+      by("weather-result").textContent=c
+        ? (weatherNames.get(c.station.name)??c.station.name)+" · "+c.temperature+"°C · "+c.condition
+        : by("selection-status").textContent;
+      if(c){
+        const details=document.createElement("small");
+        details.textContent=[c.station.station+" 기준",c.hour===null?"일 최저·최고 예보":String(c.hour).padStart(2,"0")+":00 예보",
+          c.carried?"전날 발표":null,c.precipitation&&c.precipitation!==c.condition?c.precipitation:null,c.warning].filter(Boolean).join(" · ");
+        by("weather-result").append(details);
+      }
+    }
   }else{
     by("selection-status").textContent=selected ? list.length?(list.length+"곳"+(!expanded&&list.length>3?" 중 3곳 표시":"")):"등록된 장소가 없습니다." : "표시가 있는 육각형을 누르면 장소를 볼 수 있습니다.";
   }

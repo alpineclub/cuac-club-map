@@ -24,6 +24,13 @@ body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png
 .rain-key{color:#174c69}
 .cloud{fill:#fff;stroke:#405367;stroke-width:.9px;paint-order:stroke;font:var(--cell-rain,15px) "Segoe UI Symbol",sans-serif;text-anchor:middle}
 .cloud-key{color:#405367}
+.weather-badge rect{fill:#112434;stroke:#ffffff70;stroke-width:1;vector-effect:non-scaling-stroke}
+.weather-badge{pointer-events:auto;cursor:pointer}
+.weather-badge text{fill:#fff;font-weight:650}
+.weather-glyph{fill:#f5e6ad;font-family:"Segoe UI Symbol",sans-serif}
+.weather-degrees{fill:#b6e0ff}
+.weather-alert{fill:#ff8989;font-weight:800}
+#weather-result small{display:block;margin-top:4px;color:#536052}
 #labels{pointer-events:none}
 #boundaries{pointer-events:none}
 #surroundings{pointer-events:none}
