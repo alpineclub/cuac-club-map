@@ -37,8 +37,10 @@ const since = encodeURIComponent(">=" + morning.toISOString());
 const getRuns = async () => (await api(workflow + "/runs?per_page=25&created=" + since)).workflow_runs;
 const mainTitle = "Weather schedule 0 21 * * * UTC";
 const scheduledAudit = process.env.GITHUB_EVENT_NAME === "schedule";
+let recoveryRequestedAt;
 try {
   if (!reading.ready) {
+    recoveryRequestedAt = new Date();
     await api(workflow + "/dispatches", {
       method: "POST", body: JSON.stringify({ ref: "main" })
     });
@@ -76,6 +78,13 @@ try {
       const failures = jobs.flatMap(job => job.steps ?? []).filter(step => step.conclusion === "failure");
       if (failures.length) summary.push("| " + time + " 실패 단계 | — | — | " + failures.map(step => step.name).join(", ") + " |");
     }
+  }
+  if (recoveryRequestedAt) {
+    const recovered = runs.find(run => run.event === "workflow_dispatch" &&
+      new Date(run.created_at) >= new Date(recoveryRequestedAt.getTime() - 1000));
+    summary.push("", "복구 요청 시각: " + local(recoveryRequestedAt));
+    if (recovered) summary.push("복구 실행: " + (recovered.conclusion ?? recovered.status) + " · " + recovered.html_url);
+    summary.push(reading.ready ? "공개 지도에서 최신 예보를 확인했습니다." : "공개 지도에 복구 결과가 아직 반영되지 않았습니다.");
   }
   summary.push("", "공개 데이터 수집 시각: " + local(reading.data?.updatedAt),
     "", "공개 주소에서 확인한 시각: " + local(reading.at),
