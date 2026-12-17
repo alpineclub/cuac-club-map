@@ -260,6 +260,7 @@ body:has(#home:not([hidden])) .masthead{
 .activity-image{position:relative;overflow:hidden;background:#dbe4da}
 .activity-image img{display:block;width:100%;height:100%;object-fit:cover}
 .activity-note{white-space:pre-wrap;overflow-wrap:anywhere}
+#detail .close{z-index:1}
 #activity-editor{width:min(480px,calc(100% - 28px));padding:20px;max-height:calc(100svh - 28px)}
 #activity-form{display:grid;gap:10px}
 #activity-form label{display:grid;gap:3px}
