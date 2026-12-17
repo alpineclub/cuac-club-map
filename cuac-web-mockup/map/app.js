@@ -152,7 +152,7 @@ for(let row=Math.floor(firstRow*radius/weatherRadius);25+row*1.5*weatherRadius<5
   for(let col=0;col<Math.ceil(columnCount*radius/weatherRadius);col++){
     const x=17+Math.sqrt(3)*weatherRadius*(col+Math.abs(row%2)/2);
     const region=regionAt(x,y,regions);
-    if(region) weatherTiles.push({id:"weather-"+row+"-"+col,x,y,region,row,col,radius:weatherRadius});
+    if(region) weatherTiles.push({id:"weather-"+row+"-"+col,x,y,region,gw:region==="Gwangju",row,col,radius:weatherRadius});
   }
 }
 const weatherNames=new Map([["광산구","광주"],["전주시완산구","전주"],["군산시","군산"],["남원시","남원"],
@@ -270,10 +270,11 @@ function contextGrid(polygons,cells,originX,originY,radius,padding){
   return shapes.join("");
 }
 const regionalBackdrop=contextGrid(Object.values(nearbyRegions).flat(),tiles,17,25,radius,420);
+const weatherBackdrop=contextGrid(Object.values(nearbyRegions).flat(),weatherTiles,17,25,weatherRadius,420);
 const weatherBorders=tileBorders(weatherTiles,()=>true);
 const cityBackdrop=contextGrid(regions["South Jeolla"],cityTiles,cityLeft,cityTop,cityTiles[0].radius,38);
 function showBoundaries(){
-  const context=mode==="weather"?"":cityMode()?cityBackdrop:regionalBackdrop;
+  const context=mode==="weather"?weatherBackdrop:cityMode()?cityBackdrop:regionalBackdrop;
   by("surroundings").replaceChildren(element("path",{d:context,class:"context-land"}));
   const border=element("path",{d:mode==="weather"?weatherBorders:cityMode()?districtBorders:regionalBorders,class:"admin-edge hex-border"});
   const names=(mode==="weather"?[]:cityMode()?districtNames:regionNames).map(([name,lon,lat])=>{
@@ -385,8 +386,7 @@ function renderMap(){
   for(const cell of visible){
     const places=groups.get(cell.id)??[];
     const climate=mode==="weather"?weather(cell):null;
-    const color=mode==="weather" ? (cell.region==="North Jeolla"?"#f7f5f0":"#e9e5dd")
-      : places.length ? "#85b899" : cell.gw ? "#a8c8b3" : (cell.col+cell.row)%3===0 ? "#c8dbcb" : "#b9d1be";
+    const color=places.length ? "#85b899" : cell.gw ? "#a8c8b3" : (cell.col+cell.row)%3===0 ? "#c8dbcb" : "#b9d1be";
     const points=tileVertices(cell).join(" ");
     const tile=element("polygon",{points,fill:color,role:"button",
       "aria-label":places.length?places.map(p=>p.name).join(", "):mode==="weather"?weatherText(climate):"지도 구역",

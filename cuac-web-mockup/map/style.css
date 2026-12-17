@@ -34,12 +34,7 @@ body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png
 .weather-sun{fill:#9e5300}
 .weather-alert{fill:#a12236;font-weight:800}
 [data-map-mode=weather] .canvas{background:#d0dee7}
-[data-map-mode=weather] .tile{stroke:#b5afa4}
-[data-map-mode=weather] .tile:is(:hover,:focus-visible){stroke:#245fc1}
-[data-map-mode=weather] .tile[aria-pressed=true]{fill:#1957cf;stroke:#fff}
-[data-map-mode=weather] .admin-edge.hex-border{stroke:#776d60;stroke-width:2}
 [data-map-mode=weather] .map-main{--accent:#dce8ff}
-[data-map-mode=weather] .gray-key,[data-map-mode=weather] .temperature-key{display:none}
 #weather-panel{padding:22px 16px 16px}
 #weather-panel h2{font-size:clamp(24px,3vw,37px);letter-spacing:-.045em;line-height:1.18;color:#121b29}
 #weather-panel #weather-periods{position:static;width:100%;margin:15px 0;padding:0;border-bottom:1px solid #bbc7d4;border-radius:0}
