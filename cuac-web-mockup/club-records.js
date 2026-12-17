@@ -37,27 +37,31 @@
     const last = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
     for (let day = 1; day <= last; day++) {
       const key = monthKey + "-" + String(day).padStart(2, "0");
-      const count = counts.get(key);
-      const item = document.createElement(count ? "button" : "span");
+      const count = counts.get(key) ?? 0;
+      const item = document.createElement("button");
       item.textContent = day;
+      item.type = "button";
+      item.dataset.date = key;
+      item.setAttribute("aria-label", key + ", 일정 " + count + "건");
+      item.setAttribute("aria-pressed", String(selectedDate === key));
+      item.setAttribute("aria-controls", "schedule-details");
       if (count) {
-        item.type = "button";
-        item.dataset.date = key;
-        item.setAttribute("aria-label", key + ", 일정 " + count + "건");
-        item.setAttribute("aria-pressed", String(selectedDate === key));
-        const badge = document.createElement("small");
-        badge.textContent = count + "건";
-        item.append(badge);
-        item.onclick = () => {
-          selectedDate = selectedDate === key ? "" : key;
-          render("schedule");
-          days.querySelector('[data-date="' + key + '"]').focus();
-        };
+        const dots = document.createElement("span");
+        dots.className = "schedule-dots";
+        dots.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < count; i++) dots.append(document.createElement("i"));
+        item.append(dots);
       }
+      item.onclick = () => {
+        selectedDate = selectedDate === key ? "" : key;
+        render("schedule");
+        days.querySelector('[data-date="' + key + '"]').focus();
+      };
       days.append(item);
     }
     get("schedule-calendar").hidden = false;
     get("schedule-all").hidden = !selectedDate;
+    get("schedule-list-title").textContent = selectedDate ? Number(selectedDate.slice(5, 7)) + "월 " + Number(selectedDate.slice(8)) + "일 일정" : "이달 일정";
   }
   let month = currentMonth();
   let records;
@@ -105,7 +109,8 @@
     }));
     get(section + "-table").hidden = !rows.length;
     get(section + "-status").textContent = rows.length ? "" :
-      query || selectedDate && section === "schedule" || schoolState && section === "school" || (section === "equipment" && (available || category)) ? "조건에 맞는 기록이 없습니다." : empty;
+      section === "schedule" && selectedDate ? "이날 일정이 없습니다." :
+      query || schoolState && section === "school" || (section === "equipment" && (available || category)) ? "조건에 맞는 기록이 없습니다." : empty;
   }
   function updateMonth() {
     selectedDate = "";

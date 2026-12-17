@@ -7,10 +7,10 @@
   <meta name="activity-store" content="https://script.google.com/macros/s/AKfycbyqSMp9HQkSIpcuOyOPpLAXRPoxaSVh01H0yLPjp1qlo0ITWG5gxu8zUPllTsKkfnRU9g/exec">
   <title>C.U.A.C. — 산악회 활동 기록</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=gallery-records">
+  <link rel="stylesheet" href="style.css?v=schedule-dots">
   <script src="app.js?v=club-footer" defer></script>
   <script src="activity.js?v=gallery-editor-v2" defer></script>
-  <script src="club-records.js?v=shared-editor" defer></script>
+  <script src="club-records.js?v=schedule-dots" defer></script>
 </head>
 <body class="club-site">
   <header class="masthead">
@@ -100,22 +100,27 @@
         <button type="button" class="club-button" data-schedule-step="1" aria-label="다음 달">→</button>
         <button type="button" class="club-button" id="schedule-today">이번 달</button>
       </div>
-      <div class="schedule-calendar" id="schedule-calendar" role="group" aria-label="날짜별 일정" hidden>
-        <div class="schedule-week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-        <div class="schedule-days" id="schedule-days"></div>
+      <div class="schedule-layout">
+        <div class="schedule-calendar" id="schedule-calendar" role="group" aria-label="날짜별 일정" hidden>
+          <div class="schedule-week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="schedule-days" id="schedule-days"></div>
+        </div>
+        <section class="schedule-details" id="schedule-details" aria-labelledby="schedule-list-title">
+          <h3 id="schedule-list-title" aria-live="polite">이달 일정</h3>
+          <button type="button" class="club-button" id="schedule-all" hidden>이달 전체 일정</button>
+          <p id="schedule-status" class="club-status" role="status">기록을 불러오는 중입니다.</p>
+          <button type="button" class="club-button" id="schedule-retry" hidden>다시 불러오기</button>
+          <table class="club-table" id="schedule-table" hidden>
+            <thead><tr><th scope="col">날짜</th><th scope="col">일정</th><th scope="col">장소</th></tr></thead>
+            <tbody id="schedule-rows"></tbody>
+          </table>
+        </section>
       </div>
-      <button type="button" class="club-button" id="schedule-all" hidden>이달 전체 일정</button>
-      <p id="schedule-status" class="club-status" role="status">기록을 불러오는 중입니다.</p>
-      <button type="button" class="club-button" id="schedule-retry" hidden>다시 불러오기</button>
-      <table class="club-table" id="schedule-table" hidden>
-        <thead><tr><th scope="col">날짜</th><th scope="col">일정</th><th scope="col">장소</th></tr></thead>
-        <tbody id="schedule-rows"></tbody>
-      </table>
     </section>
   </main>
   <footer id="club-footer" hidden>
     <div class="wrap footer-inner">
-      <strong>C.U.A.C.</strong>
+      <strong>C.U.A.C</strong>
       <address class="footer-contact">
         <span>회장: 방찬유 <a href="tel:01021240596">010 - 2124 - 0596</a></span>
         <span>전남광주통합특별시 동구 조선대길 87 5층 5133 C.U.A.C</span>
