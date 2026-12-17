@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   actions: write
 
 concurrency:
@@ -23,9 +23,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node .github/weather-audit.mjs
-      - name: Email weather report
+      - name: Publish the cloud audit receipt
         if: always()
-        env:
-          MAIL_ADDRESS: ${{ secrets.WEATHER_MAIL_ADDRESS }}
-          MAIL_APP_PASSWORD: ${{ secrets.WEATHER_MAIL_APP_PASSWORD }}
-        run: python3 .github/send-weather-report.py
+        run: |
+          set -eu
+          day=$(TZ=Asia/Seoul date +%F)
+          test -s "$WEATHER_REPORT"
+          if git ls-remote --exit-code --heads origin weather-reports >/dev/null; then
+            git fetch origin weather-reports
+            git switch -c weather-reports FETCH_HEAD
+          else
+            git switch --orphan weather-reports
+          fi
+          cp "$WEATHER_REPORT" "$day.txt"
+          git add -- "$day.txt"
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Record weather audit for $day"
+          git push origin HEAD:weather-reports
