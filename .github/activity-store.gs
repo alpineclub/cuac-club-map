@@ -1,5 +1,9 @@
 function doGet(event) {
   const store = PropertiesService.getScriptProperties();
+  if (event?.parameter?.view === 'map-feedback') {
+    try { return mapFeedbackRead(store,event.parameter.ids); }
+    catch (error) { return reply({error:error.message}); }
+  }
   if (event?.parameter?.view === 'gallery') return galleryRead(store);
   if (event?.parameter?.view === 'club') return reply(clubRecords(store));
   const rows = Object.entries(store.getProperties())
@@ -13,6 +17,7 @@ function doPost(event) {
   const lock = LockService.getScriptLock();
   try {
     const request = JSON.parse(event.postData.contents);
+    if (request.section === 'map-feedback') return mapFeedbackWrite(request);
     if (request.section === 'gallery') return galleryWrite(request);
     if (request.section) return clubWrite(request);
     const creating = request.action === 'create';

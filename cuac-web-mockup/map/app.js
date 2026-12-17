@@ -17,6 +17,61 @@ const examples = [
 const saved = (()=>{try {return JSON.parse(localStorage.getItem("cuac-hex-draft")) ?? {};}catch{return {};}})();
 const records = saved.records ?? {};
 const additions = saved.additions ?? [];
+const sharedPlaceIds=new Set(examples.map(place=>place.id));
+const sharedFeedback=new Map();
+const sharedRows=new Map();
+const pendingSubmissions=new Map();
+const feedbackEndpoint=document.querySelector('meta[name="activity-store"]').content;
+
+async function feedbackRequest(ids,payload){
+  const url=new URL(feedbackEndpoint);
+  url.searchParams.set("view","map-feedback");
+  url.searchParams.set("ids",ids.join(","));
+  url.searchParams.set("v",Date.now());
+  const options={signal:AbortSignal.timeout(15000)};
+  if(payload) Object.assign(options,{method:"POST",body:JSON.stringify(payload)});
+  const response=await fetch(url,options);
+  if(!response.ok) throw Error("공유 저장소에 연결하지 못했습니다.");
+  const data=await response.json();
+  if(data.error) throw Error(data.error);
+  if(!data.feedback || !ids.every(id=>Object.hasOwn(data.feedback,id))) throw Error("공유 기록을 확인하지 못했습니다.");
+  return data.feedback;
+}
+
+function applyFeedback(id,feedback){
+  const previous=sharedFeedback.get(id);
+  if(previous && (previous.votes>feedback.votes || previous.notes.length>feedback.notes.length)) return;
+  if(previous && JSON.stringify(previous)===JSON.stringify(feedback)) return;
+  sharedFeedback.set(id,feedback);
+  const view=sharedRows.get(id);
+  if(view){
+    updateVisitStats(view.stats,records[id],id);
+    showNotes(view.notes,records[id],id);
+    view.button.classList.toggle("has-note",Boolean(notesForPlace(records[id],id).length));
+  }
+  if(notePlace?.id===id && by("note-dialog").open) showNotes(by("dialog-notes"),records[id],id);
+}
+
+let feedbackReads=new Set();
+async function refreshFeedback(){
+  if(document.hidden) return;
+  const ids=[...sharedRows.keys()].filter(id=>!feedbackReads.has(id));
+  for(let offset=0;offset<ids.length;offset+=18){
+    const chunk=ids.slice(offset,offset+18);
+    for(const id of chunk) feedbackReads.add(id);
+    try{
+      const data=await feedbackRequest(chunk);
+      for(const id of chunk) applyFeedback(id,data[id]);
+    }catch{
+      for(const id of chunk) if(!sharedFeedback.has(id)){
+        const view=sharedRows.get(id);
+        if(view) view.stats.textContent="공유 평점을 불러오지 못했습니다.";
+      }
+    }finally{for(const id of chunk) feedbackReads.delete(id);}
+  }
+}
+window.setInterval(refreshFeedback,12000);
+document.addEventListener("visibilitychange",refreshFeedback);
 function save() {
   try {
     localStorage.setItem("cuac-hex-draft",JSON.stringify({records,additions}));
@@ -29,11 +84,12 @@ function save() {
 function visitCount(record){
   return Number.isSafeInteger(record?.visits)?Math.max(0,record.visits):Number(Boolean(record?.visited));
 }
-function updateVisitStats(copy,record){
+function updateVisitStats(copy,record,id){
   const count=visitCount(record);
-  const {sum, votes} = ratingTotals(record);
+  const shared=sharedFeedback.get(id);
+  const {sum,votes}=sharedPlaceIds.has(id)?shared??{sum:0,votes:0}:ratingTotals(record);
   copy.textContent="누적 방문 "+count+"회 · "+(votes?
-    (sum/votes).toLocaleString("ko-KR",{maximumFractionDigits:1})+"/5점 ("+votes+"건)":"평점 미등록");
+    (sum/votes).toLocaleString("ko-KR",{maximumFractionDigits:1})+"/5점 ("+votes+"건)":sharedPlaceIds.has(id)&&!shared?"공유 평점 불러오는 중":"평점 미등록");
 }
 function savePlaceRecord(id,changes){
   const previous=records[id];
@@ -664,7 +720,7 @@ function makePlace(place){
   }
   const stats=document.createElement("small");
   stats.className="place-stats";
-  updateVisitStats(stats,record);
+  updateVisitStats(stats,record,place.id);
   copy.append(stats);
   if(place.source){
     const map=document.createElement("a");
@@ -704,13 +760,13 @@ function makePlace(place){
       check.checked=visitCount(records[place.id])>0;
       return;
     }
-    updateVisitStats(stats,records[place.id]);
+    updateVisitStats(stats,records[place.id],place.id);
   };
   const memo=document.createElement("button");
   memo.type="button";
   memo.textContent="기록";
   memo.setAttribute("aria-label",place.name+" 방문·평점·메모 기록");
-  memo.classList.toggle("has-note",Boolean(noteHistory(record).length));
+  memo.classList.toggle("has-note",Boolean(notesForPlace(record,place.id).length));
   memo.onclick=()=>{
     if(expanded){
       const editor=row.querySelector(".place-editor");
@@ -722,7 +778,7 @@ function makePlace(place){
     notePlace=place;
     by("note-title").textContent=place.name+" 기록";
     fillRecordFields(by("note-form"),records[place.id]);
-    showNotes(by("dialog-notes"),records[place.id]);
+    showNotes(by("dialog-notes"),records[place.id],place.id);
     by("note-status").textContent="";
     by("note-dialog").showModal();
   };
@@ -731,7 +787,8 @@ function makePlace(place){
   row.append(photo,copy,tools);
   const notes=document.createElement("section");
   notes.className="place-notes";
-  showNotes(notes,record);
+  showNotes(notes,record,place.id);
+  if(sharedPlaceIds.has(place.id)) sharedRows.set(place.id,{stats,notes,button:memo});
   row.append(notes);
   if(expanded){
     const editor=buildPlaceEditor(place);
@@ -754,11 +811,16 @@ function noteHistory(record){
   return record?.notes ?? (record?.note ? [{text:record.note}] : []);
 }
 const noteDate=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",dateStyle:"short",timeStyle:"short"});
-function showNotes(container,record){
+function notesForPlace(record,id){
+  const local=noteHistory(record);
+  if(!sharedPlaceIds.has(id)) return local;
+  return [...(sharedFeedback.get(id)?.notes??[]),...local.map(note=>({...note,local:true}))];
+}
+function showNotes(container,record,id){
   const heading=document.createElement("h3");
   heading.textContent="메모";
   const list=document.createElement("ul");
-  for(const entry of noteHistory(record)){
+  for(const entry of notesForPlace(record,id)){
     const item=document.createElement("li");
     if(entry.at){
       const time=document.createElement("time");
@@ -766,7 +828,7 @@ function showNotes(container,record){
       time.textContent=noteDate.format(new Date(entry.at)).replace(/-/g,". ")+" ";
       item.append(time);
     }
-    item.append(entry.text);
+    item.append(entry.local?"[이전 개인 메모] "+entry.text:entry.text);
     list.append(item);
   }
   container.replaceChildren(heading,list);
@@ -785,6 +847,29 @@ function recordFields(form,record){
   return {visits,visited:visits>0,ratingSum:sum+rating,ratingCount:votes+Number(rating>0),
     notes:note ? [...notes,{text:note,at:new Date().toISOString()}] : notes};
 }
+async function saveFeedbackForm(form,place,picture){
+  const record=records[place.id];
+  if(!sharedPlaceIds.has(place.id)){
+    if(!savePlaceRecord(place.id,{...recordFields(form,record),photo:picture||record?.photo})) throw Error("이 브라우저에 저장하지 못했습니다.");
+    return;
+  }
+  const rating=Number(form.elements.rating.value);
+  const note=form.elements.note.value.trim();
+  if(rating||note){
+    const fingerprint=JSON.stringify([rating,note]);
+    const pending=pendingSubmissions.get(place.id);
+    const submission=pending?.fingerprint===fingerprint?pending.submission:crypto.randomUUID();
+    pendingSubmissions.set(place.id,{fingerprint,submission});
+    const result=await feedbackRequest([place.id],{section:"map-feedback",place:place.id,rating,note,submission});
+    pendingSubmissions.delete(place.id);
+    applyFeedback(place.id,result[place.id]);
+    form.elements.rating.value="";
+    form.elements.note.value="";
+  }
+  const visits=form.elements.visits.valueAsNumber;
+  if((picture||visits!==visitCount(record)) &&
+      !savePlaceRecord(place.id,{visits,visited:visits>0,photo:picture||record?.photo})) throw Error("방문 횟수나 사진을 이 브라우저에 저장하지 못했습니다.");
+}
 function buildPlaceEditor(place){
   const form=document.createElement("form");
   form.id="edit-"+place.id;
@@ -800,14 +885,11 @@ function buildPlaceEditor(place){
     button.disabled=true;
     try{
       const picture=await readRecordPhoto(form.elements.photo.files[0]);
-      if(!savePlaceRecord(place.id,{...recordFields(form,records[place.id]),photo:picture||records[place.id]?.photo})){
-        status.textContent="저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.";
-        return;
-      }
+      await saveFeedbackForm(form,place,picture);
       renderSelection();
       by(form.id)?.parentElement.querySelector(".place-tools button").focus();
-    }catch{
-      status.textContent="사진을 읽을 수 없습니다. JPG, PNG 또는 WebP 파일을 선택하세요.";
+    }catch(error){
+      status.textContent=error.message || "기록을 저장하지 못했습니다.";
     }finally{button.disabled=false;}
   };
   return form;
@@ -849,7 +931,9 @@ function renderSelection(){
   }else{
     by("selection-status").textContent=selected ? list.length?(list.length+"곳"+(!expanded&&list.length>3?" 중 3곳 표시":"")):"등록된 장소가 없습니다." : "표시가 있는 육각형을 누르면 장소를 볼 수 있습니다.";
   }
+  sharedRows.clear();
   by("place-list").replaceChildren(...(expanded?list:list.slice(0,3)).map(makePlace));
+  refreshFeedback();
 }
 let expansionMotion;
 by("more").onclick=()=>{
@@ -895,15 +979,22 @@ by("add-place").onsubmit=async event=>{
 };
 by("note-cancel").onclick=()=>by("note-dialog").close();
 by("note-input").closest("label").insertAdjacentHTML("beforebegin",recordMetrics);
-by("note-form").onsubmit=event=>{
+by("note-form").onsubmit=async event=>{
   event.preventDefault();
-  if(!savePlaceRecord(notePlace.id,recordFields(event.currentTarget,records[notePlace.id]))){
-    by("note-status").textContent="저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.";
-    return;
-  }
-  by("note-dialog").close();
-  renderSelection();
+  const form=event.currentTarget;
+  const buttons=[...form.querySelectorAll("button")];
+  for(const button of buttons) button.disabled=true;
+  try{
+    await saveFeedbackForm(form,notePlace);
+    by("note-dialog").close();
+    renderSelection();
+  }catch(error){
+    by("note-status").textContent=error.message || "기록을 저장하지 못했습니다.";
+  }finally{for(const button of buttons) button.disabled=false;}
 };
+by("note-dialog").addEventListener("cancel",event=>{
+  if(by("note-cancel").disabled) event.preventDefault();
+});
 function switchMode(next){
   mode=next;
   expanded=false;
