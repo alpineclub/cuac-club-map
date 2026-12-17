@@ -16,7 +16,7 @@ function mapFeedbackRead(store, ids) {
 }
 
 function mapFeedbackPlaceId(id) {
-  return typeof id === 'string' && /^[a-z0-9-]{1,70}$/i.test(id) && !Object.hasOwn(Object.prototype,id);
+  return typeof id === 'string' && /^[a-z0-9가-힣-]{1,70}$/i.test(id) && !Object.hasOwn(Object.prototype,id);
 }
 
 function mapFeedbackWrite(q) {
