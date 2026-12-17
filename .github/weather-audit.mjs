@@ -33,6 +33,10 @@ async function publicReading() {
 
 const safeReading = () => publicReading().catch(error => ({ ready: false, error: error.message }));
 let reading = await safeReading();
+const since = encodeURIComponent(">=" + morning.toISOString());
+const getRuns = async () => (await api(workflow + "/runs?per_page=25&created=" + since)).workflow_runs;
+const mainTitle = "Weather schedule 0 21 * * * UTC";
+const scheduledAudit = process.env.GITHUB_EVENT_NAME === "schedule";
 try {
   if (!reading.ready) {
     await api(workflow + "/dispatches", {
@@ -44,8 +48,13 @@ try {
       reading = await safeReading();
     }
   }
-  const since = encodeURIComponent(">=" + morning.toISOString());
-  const { workflow_runs: runs } = await api(workflow + "/runs?per_page=25&created=" + since);
+  let runs = await getRuns();
+  for (let attempt = 0; scheduledAudit && attempt < 4 &&
+      !runs.some(run => run.display_title === mainTitle && run.status === "completed"); attempt++) {
+    await wait(20000);
+    runs = await getRuns();
+  }
+  reading = await safeReading();
   summary.push(
     "| 예약(한국시간) | 실제 시작 | 게시 완료 | 상태 |",
     "|---|---|---|---|"
@@ -62,11 +71,21 @@ try {
       ? "| " + time + " | " + local(run.run_started_at) + " (" + lag + "분 차이) | " + local(published?.completed_at) + " | [" +
         (run.conclusion ?? run.status) + "](" + run.html_url + ") |"
       : "| " + time + " | — | — | 아직 실행 기록 없음 |");
+    if (run?.conclusion === "failure") {
+      const { jobs } = await api("/repos/" + repo + "/actions/runs/" + run.id + "/jobs");
+      const failures = jobs.flatMap(job => job.steps ?? []).filter(step => step.conclusion === "failure");
+      if (failures.length) summary.push("| " + time + " 실패 단계 | — | — | " + failures.map(step => step.name).join(", ") + " |");
+    }
   }
   summary.push("", "공개 데이터 수집 시각: " + local(reading.data?.updatedAt),
     "", "공개 주소에서 확인한 시각: " + local(reading.at),
     "", reading.ready ? "오늘 예보 42개 지점 확인." : (reading.error ?? "오늘 예보 42개 지점을 확인하지 못했습니다."));
+} catch (error) {
+  summary.push("", "점검 오류: " + error.message);
+  throw error;
 } finally {
-  await appendFile(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
+  const report = summary.join("\n") + "\n\n공개 지도: " + base + "map/\n";
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, report);
+  if (process.env.WEATHER_REPORT) await appendFile(process.env.WEATHER_REPORT, report);
 }
 if (!reading.ready) throw new Error("Public forecast was not refreshed after the recovery attempt");
