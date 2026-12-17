@@ -314,7 +314,18 @@ body:has(#home:not([hidden])) .masthead{
 .club-section p:empty { display: none; }
 .club-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }
 .schedule-tools { align-items: center; }
-.schedule-tools strong { min-inline-size: 9ch; text-align: center; }
+.schedule-month-nav { display: inline-flex; align-items: center; gap: 2px; }
+.schedule-month-nav strong { min-inline-size: 9ch; text-align: center; font-size: 18px; white-space: nowrap; }
+.schedule-month-nav button {
+  display: grid; place-items: center; inline-size: 44px; block-size: 44px;
+  padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer;
+}
+.schedule-month-nav button:hover { color: #2878a5; }
+.schedule-month-nav span {
+  inline-size: 8px; block-size: 8px; border-right: 2px solid; border-top: 2px solid;
+  transform: rotate(45deg);
+}
+.schedule-month-nav [data-schedule-step="-1"] span { transform: rotate(-135deg); }
 .club-filter { display: inline-grid; gap: 4px; font-size: 14px; font-weight: 600; }
 .club-filter input, .club-filter select, .club-button {
   min-height: 42px;
@@ -328,6 +339,8 @@ body:has(#home:not([hidden])) .masthead{
 .club-filter input { width: min(100%, 17rem); }
 .club-check { display: flex; align-items: center; min-height: 42px; gap: 5px; }
 .club-button { min-width: 44px; cursor: pointer; }
+.club-section .activity-heading > button, #schedule-today { border: 1px solid #000; border-radius: 0; background-color: #fff; }
+.club-section .activity-heading > button:hover, #schedule-today:hover { background-color: #f0f0f0; }
 .club-button:hover { background: #e8ede6; }
 .club-status { margin: 20px 0 0; padding: 18px 0; border-block: 1px solid var(--line); color: var(--muted); }
 .club-table { margin-top: 20px; width: 100%; border-collapse: collapse; text-align: left; }
@@ -347,9 +360,13 @@ body:has(#home:not([hidden])) .masthead{
 
 .club-site:has(#club-footer:not([hidden])) { display: flex; flex-direction: column; min-height: 100svh; background: #fff; }
 .club-site:has(#club-footer:not([hidden])) > main { flex: 1 0 auto; }
+#club-footer .footer-inner { min-height: 68.4px; }
 #club-footer .footer-inner > strong { font-size: 21.6px; }
 #club-footer .footer-contact { display: grid; gap: 2px; text-align: right; font-style: normal; font-size: 14px; line-height: 1.5; }
 #club-footer .footer-contact a { text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  #club-footer .footer-inner { padding-block: 10px; }
+}
 @media (max-width: 650px) {
   #club-footer .footer-inner { flex-direction: column; align-items: flex-start; gap: 6px; }
   #club-footer .footer-contact { text-align: left; font-size: 13px; }
@@ -382,7 +399,9 @@ body:has(#home:not([hidden])) .masthead{
 #club-form, #club-fields { display: grid; gap: 9px; }
 #club-form h2 { font-family: inherit; font-size: 23px; font-weight: 700; line-height: 1.4; margin: 0; }
 #club-form label { display: grid; gap: 3px; }
-#club-form input, #club-form select { width: 100%; padding: 7px; border: 1px solid #a9b1a6; border-radius: 4px; }
+#club-form :is(input, select, textarea) { width: 100%; padding: 7px; border: 1px solid #a9b1a6; border-radius: 4px; }
+#club-form textarea { font: inherit; resize: vertical; }
+.schedule-memo { margin: 5px 0 0; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 #club-editor-status:empty { display: none; }
 #club-remove { margin-right: auto; color: #872533; }
 

@@ -1,5 +1,5 @@
 const CLUB_FIELDS = {
-  schedule: {date:10,title:100,place:130},
+  schedule: {date:10,title:100,place:130,note:600},
   equipment: {title:100,category:60,spec:100,status:20,available:4,total:4,returnDate:10},
   school: {school:100,class:60,date:10,title:100,enrollStart:10,enrollEnd:10}
 };
@@ -36,7 +36,7 @@ function clubWrite(q) {
     if (creating && store.getKeys().filter(key => key.startsWith(prefix)).length >= 120) throw Error('저장 한도에 도달했습니다.');
     const row = {id,version:(old?.version || 0)+1};
     for (const [field,limit] of Object.entries(CLUB_FIELDS[q.section])) {
-      const value = q[field];
+      const value = field === "note" && q[field] === undefined ? (old?.note ?? "") : q[field];
       if (typeof value !== 'string' || value.length > limit) throw Error('입력값을 확인하세요.');
       row[field] = value.trim();
     }

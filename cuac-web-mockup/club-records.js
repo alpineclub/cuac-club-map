@@ -103,6 +103,12 @@
           details.append(summary, description);
           cell.replaceChildren(details);
         }
+        if (section === "schedule" && index === 1 && row.note) {
+          const memo = document.createElement("p");
+          memo.className = "schedule-memo";
+          memo.textContent = row.note;
+          cell.append(memo);
+        }
         line.append(cell);
       }
       return line;
@@ -151,7 +157,7 @@
   const notice = get("club-editor-status");
   const labels = {schedule:"일정",equipment:"장비대여",school:"등산학교"};
   const inputs = {
-    schedule:[["title","일정 이름",100,true],["date","날짜","date",true],["place","장소",130]],
+    schedule:[["title","일정 이름",100,true],["date","날짜","date",true],["place","장소",130],["note","메모","textarea"]],
     equipment:[["title","장비 이름",100,true],["category","종류",60],["spec","규격",100],
       ["status","대여 상태",["대여 가능","대여 중","점검 중"]],["available","남은 수량","number"],
       ["total","전체 수량","number"],["returnDate","반납 예정일","date"]],
@@ -169,10 +175,11 @@
     fields.replaceChildren();
     for (const [name,label,type,required] of inputs[editingSection]) {
       const wrapper = document.createElement("label");
-      const input = document.createElement(Array.isArray(type) ? "select" : "input");
+      const input = document.createElement(Array.isArray(type) ? "select" : type === "textarea" ? "textarea" : "input");
       input.name = name;
       if (Array.isArray(type)) for (const option of type) input.add(new Option(option,option));
       else if (typeof type === "number") input.maxLength = type;
+      else if (type === "textarea") { input.rows = 4; input.maxLength = 600; }
       else {
         input.type = type;
         if (type === "number") { input.min = "0"; input.max = "9999"; }

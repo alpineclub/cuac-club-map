@@ -7,10 +7,10 @@
   <meta name="activity-store" content="https://script.google.com/macros/s/AKfycbyqSMp9HQkSIpcuOyOPpLAXRPoxaSVh01H0yLPjp1qlo0ITWG5gxu8zUPllTsKkfnRU9g/exec">
   <title>C.U.A.C. — 산악회 활동 기록</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=schedule-dots">
+  <link rel="stylesheet" href="style.css?v=schedule-memo">
   <script src="app.js?v=club-footer" defer></script>
   <script src="activity.js?v=gallery-editor-v2" defer></script>
-  <script src="club-records.js?v=schedule-dots" defer></script>
+  <script src="club-records.js?v=schedule-memo" defer></script>
 </head>
 <body class="club-site">
   <header class="masthead">
@@ -95,9 +95,11 @@
     <section id="schedule" class="wrap content-section club-section" aria-labelledby="schedule-title" hidden>
       <div class="activity-heading"><h2 id="schedule-title">일정</h2><button class="club-button" type="button" data-manage="schedule">기록 관리</button></div>
       <div class="club-tools schedule-tools">
-        <button type="button" class="club-button" data-schedule-step="-1" aria-label="이전 달">←</button>
-        <strong id="schedule-month" aria-live="polite"></strong>
-        <button type="button" class="club-button" data-schedule-step="1" aria-label="다음 달">→</button>
+        <div class="schedule-month-nav" role="group" aria-label="월 이동">
+          <button type="button" data-schedule-step="-1" aria-label="이전 달"><span aria-hidden="true"></span></button>
+          <strong id="schedule-month" aria-live="polite"></strong>
+          <button type="button" data-schedule-step="1" aria-label="다음 달"><span aria-hidden="true"></span></button>
+        </div>
         <button type="button" class="club-button" id="schedule-today">이번 달</button>
       </div>
       <div class="schedule-layout">
