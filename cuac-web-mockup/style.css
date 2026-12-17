@@ -411,3 +411,26 @@ body:has(#home:not([hidden])) .masthead{
 #gallery-form input, #gallery-form select { width: 100%; padding: 7px; border: 1px solid #a9b1a6; border-radius: 4px; }
 #gallery-message:empty { display: none; }
 #gallery-delete { margin-right: auto; color: #872533; }
+
+/* Photo header preview, scoped to the schedule page. */
+.club-site:has(#schedule:not([hidden])) .masthead {
+  position: absolute;
+  inset: 0 0 auto;
+  background: transparent;
+  border: 0;
+  text-shadow: 0 1px 3px #101c24a6;
+}
+.club-site:has(#schedule:not([hidden])) .masthead :is(.identity small, nav a:not(:hover, :focus-visible)) {
+  color: #fff;
+}
+.club-site:has(#schedule:not([hidden])) > main::before {
+  content: "";
+  display: block;
+  height: clamp(146px, 14vw, 180px);
+  background: #263b43;
+  background-image: linear-gradient(180deg, #101c24b5, #111f2833), url("map/backgrounds/deogyusan.webp");
+  background-position: center, center 62%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.club-site #schedule { padding-top: 30px; }
