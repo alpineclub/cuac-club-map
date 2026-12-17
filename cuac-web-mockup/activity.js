@@ -5,6 +5,7 @@
   const filters = ["전체", "산행", "클라이밍", "암벽등반", "행사·대회", "기타"];
   const endpoint = document.querySelector('meta[name="activity-store"]')?.content;
   const fields = ["title", "date", "type", "place", "photo", "note"];
+  let photoStatus = "loading";
   let rows = [], filter = "전체", managing = false, edited = null, busy = false;
 
   function node(tag, className, content) {
@@ -19,13 +20,14 @@
       const img = node("img");
       img.src = row.photo;
       img.alt = "";
+      img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
       img.addEventListener("error", () => img.remove(), {once:true});
       image.append(img);
     }
     return image;
   }
-  function showDetail(row) {
+  function showDetail(row, fullImage = false) {
     const title = node("h2", "", row.title);
     title.id = "detail-title";
     const copy = node("div", "detail-copy");
@@ -33,7 +35,11 @@
     if (row.note) copy.append(node("p", "activity-note", row.note));
     const container = get("detail-content");
     container.replaceChildren();
-    if (row.photo) container.append(photo(row));
+    if (row.photo) {
+      const visual = photo(row);
+      if (fullImage) visual.classList.add("full-photo");
+      container.append(visual);
+    }
     container.append(copy);
     get("detail").showModal();
   }
@@ -70,14 +76,27 @@
     }));
     if (!months.size) get("activity-list").append(node("p", "activity-empty", "표시할 이전 활동이 없습니다."));
     for (const chip of get("activity-filters").children) chip.setAttribute("aria-pressed", String(chip.textContent === filter));
-    get("photo-list").replaceChildren(...source.filter(row => row.photo).map(row => {
+    renderPhotos(source);
+  }
+  function renderPhotos(source = rows) {
+    const type = get("photo-filter").value;
+    const photos = source.filter(row => /^https:\/\//.test(row.photo) && (type === "전체" || row.type === type))
+      .toSorted((a,b) => b.date.localeCompare(a.date));
+    if (photoStatus === "ready") get("photo-status").textContent = photos.length ? "" :
+      type === "전체" ? "등록된 활동 사진이 없습니다." : "이 유형의 활동 사진이 없습니다.";
+    get("photo-list").replaceChildren(...photos.map(row => {
       const tile = node("button", "photo");
       tile.type = "button";
-      tile.append(photo(row), node("strong", "", row.title));
-      tile.onclick = () => showDetail(row);
+      tile.append(photo(row), node("strong", "", row.title), node("small", "", row.date + " · " + row.type));
+      tile.onclick = () => showDetail(row, true);
       return tile;
     }));
   }
+  for (const label of filters) {
+    const option = node("option", "", label);
+    get("photo-filter").append(option);
+  }
+  get("photo-filter").onchange = () => renderPhotos();
   for (const label of filters) {
     const chip = node("button", "", label);
     chip.type = "button";
@@ -98,6 +117,7 @@
   }
   async function load() {
     rows = (await request()).rows;
+    photoStatus = "ready";
     render();
   }
   function edit(row) {
@@ -149,5 +169,9 @@
     save(edited ? "update" : "create");
   };
   render();
-  load().catch(error => { get("activity-status").textContent = error.message; });
+  load().catch(error => {
+    photoStatus = "error";
+    get("activity-status").textContent = error.message;
+    get("photo-status").textContent = "활동 사진을 불러오지 못했습니다.";
+  });
 })();

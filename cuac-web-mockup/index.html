@@ -7,9 +7,10 @@
   <meta name="activity-store" content="https://script.google.com/macros/s/AKfycbyqSMp9HQkSIpcuOyOPpLAXRPoxaSVh01H0yLPjp1qlo0ITWG5gxu8zUPllTsKkfnRU9g/exec">
   <title>C.U.A.C. — 산악회 활동 기록</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=activity-live-detail">
+  <link rel="stylesheet" href="style.css?v=club-sections">
   <script src="app.js?v=activity-no-footer" defer></script>
-  <script src="activity.js?v=1" defer></script>
+  <script src="activity.js?v=photo-filters" defer></script>
+  <script src="club-records.js?v=1" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -32,7 +33,7 @@
         <div><span>활동</span><strong>6회</strong></div><div><span>방문 장소</span><strong>3곳</strong></div><div><span>활동 앨범</span><strong>3개</strong></div>
       </div>
     </section>
-    <section id="activities" class="wrap content-section" aria-labelledby="activities-title" hidden>
+    <section id="activities" class="wrap content-section club-section" aria-labelledby="activities-title" hidden>
       <div class="activity-heading"><h2 id="activities-title">최근 활동</h2><button type="button" id="activity-more" aria-expanded="false" aria-controls="activity-manage">더보기</button></div>
       <div id="activity-manage" hidden>
         <button type="button" id="activity-add">활동 추가</button>
@@ -53,21 +54,50 @@
         <div class="places" id="place-list"></div>
       </div>
     </section>
-    <section id="photos" class="wrap content-section" aria-labelledby="photos-title" hidden>
-      <div class="section-head"><div><h2 id="photos-title">사진 앨범</h2><p>사진을 누르면 크게 볼 수 있습니다.</p></div></div>
-      <div class="cards photo-cards" id="photo-list"></div>
+    <section id="photos" class="wrap content-section club-section" aria-labelledby="photos-title" hidden>
+      <h2 id="photos-title">사진</h2>
+      <label class="club-filter">활동 유형 <select id="photo-filter"></select></label>
+      <p id="photo-status" class="club-status" role="status">사진을 불러오는 중입니다.</p>
+      <div class="photo-cards" id="photo-list"></div>
     </section>
-    <section id="equipment" class="wrap content-section" aria-labelledby="equipment-title" hidden>
-      <div class="section-head"><div><h2 id="equipment-title">장비대여</h2><p>동아리방 장비 현황 · 예시</p></div></div>
-      <ul class="sketch-list"><li><strong>클라이밍화</strong><span>255mm · 대여 가능</span></li><li><strong>헬멧</strong><span>조절형 · 대여 중</span></li><li><strong>하네스</strong><span>M · 대여 가능</span></li></ul>
+    <section id="equipment" class="wrap content-section club-section" aria-labelledby="equipment-title" hidden>
+      <h2 id="equipment-title">장비대여</h2>
+      <div class="club-tools">
+        <label class="club-filter">장비 검색 <input id="equipment-filter" type="search" placeholder="장비명 또는 규격"></label>
+        <label class="club-filter">종류 <select id="equipment-category"><option value="">전체</option></select></label>
+        <label class="club-check"><input id="equipment-available" type="checkbox"> 대여 가능만</label>
+      </div>
+      <p id="equipment-status" class="club-status" role="status">기록을 불러오는 중입니다.</p>
+      <button type="button" class="club-button" id="equipment-retry" hidden>다시 불러오기</button>
+      <table class="club-table" id="equipment-table" hidden>
+        <thead><tr><th scope="col">장비</th><th scope="col">규격</th><th scope="col">대여 상태</th></tr></thead>
+        <tbody id="equipment-rows"></tbody>
+      </table>
     </section>
-    <section id="school" class="wrap content-section" aria-labelledby="school-title" hidden>
-      <div class="section-head"><div><h2 id="school-title">등산학교</h2><p>교육 일정 · 예시</p></div></div>
-      <ul class="sketch-list"><li><strong>산악연맹 등산학교 · 기초반</strong><span>1월 23일 · 일정 확인 중</span></li></ul>
+    <section id="school" class="wrap content-section club-section" aria-labelledby="school-title" hidden>
+      <h2 id="school-title">등산학교</h2>
+      <label class="club-filter">교육 검색 <input id="school-filter" type="search" placeholder="학교·반·과정 이름"></label>
+      <p id="school-status" class="club-status" role="status">기록을 불러오는 중입니다.</p>
+      <button type="button" class="club-button" id="school-retry" hidden>다시 불러오기</button>
+      <table class="club-table" id="school-table" hidden>
+        <thead><tr><th scope="col">학교</th><th scope="col">반</th><th scope="col">날짜</th><th scope="col">과정 이름</th></tr></thead>
+        <tbody id="school-rows"></tbody>
+      </table>
     </section>
-    <section id="schedule" class="wrap content-section" aria-labelledby="schedule-title" hidden>
-      <div class="section-head"><div><h2 id="schedule-title">일정</h2><p>다가오는 모임 · 예시</p></div></div>
-      <ul class="sketch-list"><li><strong>1월 9일 · 실내 볼더링</strong><span>참가 신청 중</span></li><li><strong>1월 16일 · OB 교류 산행</strong><span>장소 조율 중</span></li></ul>
+    <section id="schedule" class="wrap content-section club-section" aria-labelledby="schedule-title" hidden>
+      <h2 id="schedule-title">일정</h2>
+      <div class="club-tools schedule-tools">
+        <button type="button" class="club-button" data-schedule-step="-1" aria-label="이전 달">←</button>
+        <strong id="schedule-month" aria-live="polite"></strong>
+        <button type="button" class="club-button" data-schedule-step="1" aria-label="다음 달">→</button>
+        <button type="button" class="club-button" id="schedule-today">이번 달</button>
+      </div>
+      <p id="schedule-status" class="club-status" role="status">기록을 불러오는 중입니다.</p>
+      <button type="button" class="club-button" id="schedule-retry" hidden>다시 불러오기</button>
+      <table class="club-table" id="schedule-table" hidden>
+        <thead><tr><th scope="col">날짜</th><th scope="col">일정</th><th scope="col">장소</th></tr></thead>
+        <tbody id="schedule-rows"></tbody>
+      </table>
     </section>
   </main>
   <footer hidden><div class="wrap footer-inner"><strong>C.U.A.C.</strong><a href="#home">홈으로 <span aria-hidden="true">↑</span></a></div></footer>
