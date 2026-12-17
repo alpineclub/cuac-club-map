@@ -195,7 +195,7 @@
       row?.[field] ?? (field === "type" ? filters[1] : field === "date" ?
         new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",dateStyle:"short"}).format(new Date()) : "");
     galleryForm.elements.image.value = "";
-    galleryForm.elements.image.required = !row;
+
     get("gallery-delete").hidden = !row;
     galleryMessage.textContent = "";
   }
@@ -230,7 +230,7 @@
       galleryEditor.showModal();
     } catch(error) { get("photo-status").textContent = error.message; }
   };
-  galleryPick.onchange = showGalleryForm;
+  galleryPick.addEventListener("change", showGalleryForm);
   get("gallery-close").onclick = () => galleryEditor.close();
   let galleryBusy = false;
   galleryEditor.addEventListener("cancel",event => { if (galleryBusy) event.preventDefault(); });
@@ -239,6 +239,11 @@
     galleryBusy = true;
     const {title,date,type,image} = Object.fromEntries(new FormData(galleryForm));
     const row = gallery.find(entry => entry.id === galleryPick.value);
+    if (action === "create" && !image?.size) {
+      galleryMessage.textContent = "올릴 사진을 선택해 주세요.";
+      galleryBusy = false;
+      return;
+    }
     const controls = [...galleryForm.elements];
     for (const control of controls) control.disabled = true;
     galleryMessage.textContent = "처리 중입니다.";
