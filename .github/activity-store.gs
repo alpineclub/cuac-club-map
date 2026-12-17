@@ -1,5 +1,6 @@
-function doGet() {
+function doGet(event) {
   const store = PropertiesService.getScriptProperties();
+  if (event?.parameter?.view === 'club') return reply(clubRecords(store));
   const rows = Object.entries(store.getProperties())
     .filter(([key]) => key.startsWith('activity:') && key.split(':').length === 2)
     .map(([, value]) => JSON.parse(value))
@@ -11,6 +12,7 @@ function doPost(event) {
   const lock = LockService.getScriptLock();
   try {
     const request = JSON.parse(event.postData.contents);
+    if (request.section) return clubWrite(request);
     const creating = request.action === 'create';
     const id = creating ? Utilities.getUuid() : request.id;
     if (!/^[a-f0-9-]{36}$/.test(id) || !['create', 'update', 'delete'].includes(request.action)) throw Error('잘못된 요청입니다.');

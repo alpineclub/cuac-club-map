@@ -368,3 +368,11 @@ body:has(#home:not([hidden])) .masthead{
 #school-table summary { cursor: pointer; }
 #school-table details p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
 .gallery-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 24px 18px; }
+
+#club-editor { width: min(520px, calc(100% - 28px)); max-height: calc(100svh - 28px); padding: 20px; }
+#club-form, #club-fields { display: grid; gap: 9px; }
+#club-form h2 { font-family: inherit; font-size: 23px; font-weight: 700; line-height: 1.4; margin: 0; }
+#club-form label { display: grid; gap: 3px; }
+#club-form input, #club-form select { width: 100%; padding: 7px; border: 1px solid #a9b1a6; border-radius: 4px; }
+#club-editor-status:empty { display: none; }
+#club-remove { margin-right: auto; color: #872533; }

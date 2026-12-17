@@ -7,10 +7,10 @@
   <meta name="activity-store" content="https://script.google.com/macros/s/AKfycbyqSMp9HQkSIpcuOyOPpLAXRPoxaSVh01H0yLPjp1qlo0ITWG5gxu8zUPllTsKkfnRU9g/exec">
   <title>C.U.A.C. — 산악회 활동 기록</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=club-review">
+  <link rel="stylesheet" href="style.css?v=shared-editor">
   <script src="app.js?v=club-footer" defer></script>
   <script src="activity.js?v=club-review" defer></script>
-  <script src="club-records.js?v=club-review" defer></script>
+  <script src="club-records.js?v=shared-editor" defer></script>
 </head>
 <body class="club-site">
   <header class="masthead">
@@ -64,7 +64,7 @@
       <div class="photo-cards" id="photo-list"></div>
     </section>
     <section id="equipment" class="wrap content-section club-section" aria-labelledby="equipment-title" hidden>
-      <h2 id="equipment-title">장비대여</h2>
+      <div class="activity-heading"><h2 id="equipment-title">장비대여</h2><button class="club-button" type="button" data-manage="equipment">기록 관리</button></div>
       <div class="club-tools">
         <label class="club-filter">장비 검색 <input id="equipment-filter" type="search" placeholder="장비명 또는 규격"></label>
         <label class="club-filter">종류 <select id="equipment-category"><option value="">전체</option></select></label>
@@ -78,7 +78,7 @@
       </table>
     </section>
     <section id="school" class="wrap content-section club-section" aria-labelledby="school-title" hidden>
-      <h2 id="school-title">등산학교</h2>
+      <div class="activity-heading"><h2 id="school-title">등산학교</h2><button class="club-button" type="button" data-manage="school">기록 관리</button></div>
       <div class="club-tools">
         <label class="club-filter">교육 검색 <input id="school-filter" type="search" placeholder="학교·반·과정 이름"></label>
         <label class="club-filter">모집 상태 <select id="school-recruitment">
@@ -93,7 +93,7 @@
       </table>
     </section>
     <section id="schedule" class="wrap content-section club-section" aria-labelledby="schedule-title" hidden>
-      <h2 id="schedule-title">일정</h2>
+      <div class="activity-heading"><h2 id="schedule-title">일정</h2><button class="club-button" type="button" data-manage="schedule">기록 관리</button></div>
       <div class="club-tools schedule-tools">
         <button type="button" class="club-button" data-schedule-step="-1" aria-label="이전 달">←</button>
         <strong id="schedule-month" aria-live="polite"></strong>
@@ -123,6 +123,19 @@
     </div>
   </footer>
   <dialog id="detail" aria-labelledby="detail-title"><form method="dialog"><button class="close" aria-label="닫기">×</button></form><div id="detail-content"></div></dialog>
+  <dialog id="club-editor" aria-labelledby="club-editor-title">
+    <form id="club-form">
+      <h2 id="club-editor-title"></h2>
+      <label id="club-pick-label">기록 <select id="club-pick"></select></label>
+      <div id="club-fields"></div>
+      <p id="club-editor-status" role="status"></p>
+      <div class="activity-edit-actions">
+        <button class="club-button" type="button" id="club-remove">삭제</button>
+        <button class="club-button" type="button" id="club-close">닫기</button>
+        <button class="club-button" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="activity-editor" aria-labelledby="activity-editor-title">
     <form id="activity-form">
       <h2 id="activity-editor-title">활동 추가</h2>

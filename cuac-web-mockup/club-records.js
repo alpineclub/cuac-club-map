@@ -125,33 +125,135 @@
   get("equipment-category").onchange = () => { if (records) render("equipment"); };
   updateMonth();
 
+  const endpoint = document.querySelector('meta[name="activity-store"]').content;
+  async function request(payload) {
+    const url = new URL(endpoint);
+    url.searchParams.set("view", "club");
+    url.searchParams.set("v", Date.now());
+    const options = {signal: AbortSignal.timeout(20000)};
+    if (payload) Object.assign(options, {method:"POST", body:JSON.stringify(payload)});
+    const response = await fetch(url, options);
+    if (!response.ok) throw Error("공유 저장소에 연결하지 못했습니다.");
+    const data = await response.json();
+    if (data.error) throw Error(data.error);
+    return data;
+  }
+
+  const editor = get("club-editor");
+  const form = get("club-form");
+  const pick = get("club-pick");
+  const fields = get("club-fields");
+  const notice = get("club-editor-status");
+  const labels = {schedule:"일정",equipment:"장비대여",school:"등산학교"};
+  const inputs = {
+    schedule:[["title","일정 이름",100,true],["date","날짜","date",true],["place","장소",130]],
+    equipment:[["title","장비 이름",100,true],["category","종류",60],["spec","규격",100],
+      ["status","대여 상태",["대여 가능","대여 중","점검 중"]],["available","남은 수량","number"],
+      ["total","전체 수량","number"],["returnDate","반납 예정일","date"]],
+    school:[["school","학교",100,true],["class","반",60,true],["date","교육 날짜","date",true],
+      ["title","과정 이름",100,true],["enrollStart","신청 시작일","date"],["enrollEnd","신청 마감일","date"]]
+  };
+  let editingSection;
+  let edited;
+  let busy = false;
+  let signature = "";
+  function fillEditor() {
+    edited = records[editingSection].find(row => row.id === pick.value);
+    get("club-remove").hidden = !edited;
+    notice.textContent = "";
+    fields.replaceChildren();
+    for (const [name,label,type,required] of inputs[editingSection]) {
+      const wrapper = document.createElement("label");
+      const input = document.createElement(Array.isArray(type) ? "select" : "input");
+      input.name = name;
+      if (Array.isArray(type)) for (const option of type) input.add(new Option(option,option));
+      else if (typeof type === "number") input.maxLength = type;
+      else {
+        input.type = type;
+        if (type === "number") { input.min = "0"; input.max = "9999"; }
+      }
+      input.required = Boolean(required);
+      if (edited) input.value = edited[name] ?? "";
+      wrapper.append(label,input);
+      fields.append(wrapper);
+    }
+  }
+  pick.onchange = fillEditor;
+  get("club-close").onclick = () => editor.close();
+  editor.addEventListener("cancel", event => { if (busy) event.preventDefault(); });
+  for (const button of document.querySelectorAll("[data-manage]")) {
+    button.disabled = true;
+    button.onclick = () => {
+      editingSection = button.dataset.manage;
+      get("club-editor-title").textContent = labels[editingSection] + " 기록 관리";
+      pick.replaceChildren(new Option("새 기록 추가",""), ...records[editingSection]
+        .map(row => new Option([row.title,row.date].filter(Boolean).join(" · "),row.id)));
+      fillEditor();
+      editor.showModal();
+    };
+  }
+
+  function applyRecords(data) {
+    if (!Object.keys(sections).every(key => Array.isArray(data[key]))) throw Error("공유 기록 형식을 확인하지 못했습니다.");
+    const nextSignature = JSON.stringify(data);
+    if (nextSignature === signature) return;
+    signature = nextSignature;
+    records = data;
+    const categories = [...new Set(records.equipment.map(row => row.category).filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b, "ko"));
+    const categorySelect = get("equipment-category");
+    const selected = categorySelect.value;
+    categorySelect.replaceChildren(new Option("전체",""), ...categories.map(value => new Option(value,value)));
+    categorySelect.value = categories.includes(selected) ? selected : "";
+    Object.keys(sections).forEach(render);
+    for (const button of document.querySelectorAll("[data-manage]")) button.disabled = false;
+  }
+
   function loadOnPage() {
-    const section = location.hash.slice(1);
-    if (!Object.hasOwn(sections, section) || records || pending) return;
-    pending = fetch("club-records.json").then(response => {
-      if (!response.ok) throw Error("load");
-      return response.json();
-    }).then(data => {
-      if (!Object.keys(sections).every(key => Array.isArray(data[key]))) throw Error("data");
-      records = data;
-      const categories = [...new Set(records.equipment.map(row => row.category).filter(Boolean))]
-        .sort((a,b) => a.localeCompare(b, "ko"));
-      for (const category of categories) get("equipment-category").add(new Option(category, category));
-      Object.keys(sections).forEach(render);
+    if (!Object.hasOwn(sections, location.hash.slice(1)) || pending) return pending;
+    pending = request().then(applyRecords).then(() => {
+      for (const key of Object.keys(sections)) get(key + "-retry").hidden = true;
     }).catch(() => {
       for (const key of Object.keys(sections)) {
-        get(key + "-status").textContent = "기록을 불러오지 못했습니다. 다시 시도해 주세요.";
+        if (!records) get(key + "-status").textContent = "공유 기록을 불러오지 못했습니다.";
         get(key + "-retry").hidden = false;
       }
     }).finally(() => { pending = null; });
+    return pending;
   }
-  for (const key of Object.keys(sections)) get(key + "-retry").onclick = () => {
-    for (const name of Object.keys(sections)) {
-      get(name + "-retry").hidden = true;
-      get(name + "-status").textContent = "기록을 불러오는 중입니다.";
+
+  async function save(action) {
+    if (busy) return;
+    busy = true;
+    const controls = [...form.elements];
+    const values = Object.fromEntries(new FormData(form));
+    for (const control of controls) control.disabled = true;
+    notice.textContent = "저장 중입니다.";
+    try {
+      if (pending) await pending;
+      const result = await request({...values,section:editingSection,action,id:edited?.id,version:edited?.version});
+      if (!result.ok) throw Error("공유 저장 여부를 확인하지 못했습니다.");
+      applyRecords(result.records);
+      editor.close();
+      if (action !== "delete" && editingSection === "schedule") {
+        month = new Date(values.date.slice(0,7) + "-01T12:00:00");
+        updateMonth();
+      }
+    } catch (error) {
+      notice.textContent = error.message;
+      loadOnPage();
+    } finally {
+      for (const control of controls) control.disabled = false;
+      busy = false;
     }
-    loadOnPage();
+  }
+  form.onsubmit = event => { event.preventDefault(); save(edited ? "update" : "create"); };
+  get("club-remove").onclick = () => {
+    if (edited && confirm(edited.title + " 기록을 삭제할까요?")) save("delete");
   };
+  for (const key of Object.keys(sections)) get(key + "-retry").onclick = loadOnPage;
   window.addEventListener("hashchange", loadOnPage);
+  window.addEventListener("focus", () => { if (!editor.open) loadOnPage(); });
+  window.setInterval(() => { if (!document.hidden && !editor.open) loadOnPage(); }, 12000);
   loadOnPage();
 })();
