@@ -190,8 +190,8 @@ body:has(#home:not([hidden])) .masthead{
 }
 .masthead nav a{
   color:#fff;
-  font-size:1.5972em;
-  min-height:70.2768px;
+  font-size:1.43748em;
+  min-height:63.24912px;
   padding:10px clamp(8px, 1vw, 14px);
   white-space:nowrap;
 }
@@ -235,13 +235,13 @@ body:has(#home:not([hidden])) .masthead{
 @media(max-width:760px){
   .masthead .identity{transform:translate(-12px,2pt) scale(1.03)}
   .masthead nav{width:min(100%, 450px);gap:2px}
-  .masthead nav a{min-height:58.08px;padding:3px 2px}
+  .masthead nav a{min-height:52.272px;padding:3px 2px}
   .masthead nav a::before{inset-inline:-1px}
   #home .hero-inner{padding-top:var(--header-height)}
 }
 @media (max-width:365px){
   .masthead nav{gap:0}
-  .masthead nav a{font-size:1.416em;padding-inline:1px}
+  .masthead nav a{font-size:1.2744em;padding-inline:1px}
 }
 
 #activities{width:min(1050px,calc(100% - 72px));padding-top:46px}
@@ -415,11 +415,11 @@ body:has(#home:not([hidden])) .masthead{
 #gallery-delete { margin-right: auto; color: #872533; }
 
 /* Photo headers for the five club pages. */
-.club-site:has(#activities:not([hidden])) { --club-cover: url("map/backgrounds/mudeungsan.webp"); --club-cover-y: 53%; }
-.club-site:has(#schedule:not([hidden])) { --club-cover: url("map/backgrounds/deogyusan.webp"); --club-cover-y: 62%; }
-.club-site:has(#equipment:not([hidden])) { --club-cover: url("map/backgrounds/indoor-climbing.webp"); --club-cover-y: 46%; }
-.club-site:has(#school:not([hidden])) { --club-cover: url("map/backgrounds/wolchulsan.webp"); --club-cover-y: 48%; }
-.club-site:has(#photos:not([hidden])) { --club-cover: url("seoraksan-tom-hill.jpg"); --club-cover-y: 48%; }
+.club-site:has(#activities:not([hidden])) { --club-cover: url("map/backgrounds/mudeungsan.webp"); --club-cover-y: 37%; --club-cover-y-mobile: 28%; }
+.club-site:has(#schedule:not([hidden])) { --club-cover: url("map/backgrounds/deogyusan.webp"); --club-cover-y: 64%; --club-cover-y-mobile: 62%; }
+.club-site:has(#equipment:not([hidden])) { --club-cover: url("map/backgrounds/jirisan.webp"); --club-cover-y: 63%; --club-cover-y-mobile: 60%; }
+.club-site:has(#school:not([hidden])) { --club-cover: url("map/backgrounds/wolchulsan.webp"); --club-cover-y: 7%; --club-cover-y-mobile: 12%; }
+.club-site:has(#photos:not([hidden])) { --club-cover: url("seoraksan-tom-hill.jpg"); --club-cover-y: 30%; --club-cover-y-mobile: 22%; }
 .club-site:has(.club-section:not([hidden])) .masthead {
   position: absolute;
   inset: 0 0 auto;
@@ -435,9 +435,18 @@ body:has(#home:not([hidden])) .masthead{
   display: block;
   height: clamp(116.8px, 11.2vw, 144px);
   background: #263b43;
-  background-image: linear-gradient(180deg, #101c24c9, #111f2840), var(--club-cover);
-  background-position: center, center var(--club-cover-y);
+  background-image:
+    radial-gradient(ellipse 360px 95px at 8% 26px, #101c24ae 0 40%, transparent),
+    radial-gradient(ellipse 580px 95px at 86% 26px, #101c24a6 0 45%, transparent),
+    var(--club-cover);
+  background-position: center, center, center var(--club-cover-y);
   background-size: cover;
   background-repeat: no-repeat;
+}
+@media (max-width: 760px) {
+  .club-site:has(.club-section:not([hidden])) > main::before {
+    background-image: linear-gradient(#101c24aa 0 68px, #101c2470 92px, transparent), var(--club-cover);
+    background-position: center, center var(--club-cover-y-mobile);
+  }
 }
 .club-site .club-section { padding-top: 30px; }
