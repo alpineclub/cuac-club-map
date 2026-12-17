@@ -190,11 +190,12 @@ body:has(#home:not([hidden])) .masthead{
 }
 .masthead nav a{
   color:#fff;
-  font-size:1.331em;
-  min-height:58.564px;
-  padding:11.979px 10.662px;
+  font-size:1.5972em;
+  min-height:70.2768px;
+  padding:10px clamp(8px, 1vw, 14px);
+  white-space:nowrap;
 }
-.masthead nav{gap:12px}
+.masthead nav{gap:clamp(8px, 1.1vw, 16px)}
 .masthead nav a::before{
   inset-inline:3px;
   height:1.75em;
@@ -233,13 +234,14 @@ body:has(#home:not([hidden])) .masthead{
 }
 @media(max-width:760px){
   .masthead .identity{transform:translate(-12px,2pt) scale(1.03)}
-  .masthead nav{gap:4px}
-  .masthead nav a{min-height:48.4px;padding:3.993px 3.3px}
+  .masthead nav{width:min(100%, 450px);gap:2px}
+  .masthead nav a{min-height:58.08px;padding:3px 2px}
   .masthead nav a::before{inset-inline:-1px}
   #home .hero-inner{padding-top:var(--header-height)}
 }
 @media (max-width:365px){
-  .masthead nav a{font-size:1.18em;padding-inline:2px}
+  .masthead nav{gap:0}
+  .masthead nav a{font-size:1.416em;padding-inline:1px}
 }
 
 #activities{width:min(1050px,calc(100% - 72px));padding-top:46px}
