@@ -238,3 +238,6 @@ body:has(#home:not([hidden])) .masthead{
   .masthead nav a::before{inset-inline:-1px}
   #home .hero-inner{padding-top:var(--header-height)}
 }
+@media (max-width:365px){
+  .masthead nav a{font-size:1.18em;padding-inline:2px}
+}
