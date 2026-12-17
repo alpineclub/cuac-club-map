@@ -344,3 +344,12 @@ body:has(#home:not([hidden])) .masthead{
 }
 #detail .full-photo { height: min(62svh, 560px); background: #1d2822; }
 #detail .full-photo img { object-fit: contain; }
+
+.club-site:has(#club-footer:not([hidden])) { display: flex; flex-direction: column; min-height: 100svh; }
+.club-site:has(#club-footer:not([hidden])) > main { flex: 1 0 auto; }
+#club-footer .footer-contact { display: grid; gap: 2px; text-align: right; font-style: normal; font-size: 14px; line-height: 1.5; }
+#club-footer .footer-contact a { text-underline-offset: 3px; }
+@media (max-width: 650px) {
+  #club-footer .footer-inner { flex-direction: column; align-items: flex-start; gap: 6px; }
+  #club-footer .footer-contact { text-align: left; font-size: 13px; }
+}

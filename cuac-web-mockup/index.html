@@ -7,12 +7,12 @@
   <meta name="activity-store" content="https://script.google.com/macros/s/AKfycbyqSMp9HQkSIpcuOyOPpLAXRPoxaSVh01H0yLPjp1qlo0ITWG5gxu8zUPllTsKkfnRU9g/exec">
   <title>C.U.A.C. — 산악회 활동 기록</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=club-sections">
-  <script src="app.js?v=activity-no-footer" defer></script>
+  <link rel="stylesheet" href="style.css?v=club-footer">
+  <script src="app.js?v=club-footer" defer></script>
   <script src="activity.js?v=photo-filters" defer></script>
   <script src="club-records.js?v=1" defer></script>
 </head>
-<body>
+<body class="club-site">
   <header class="masthead">
     <div class="wrap masthead-inner">
       <a href="#home" class="identity"><img class="identity-mark" src="cuac-profile.jpg" width="36" height="36" alt=""><span><strong>C.U.A.C.</strong><small>조선대학교 산악회</small></span></a>
@@ -100,7 +100,15 @@
       </table>
     </section>
   </main>
-  <footer hidden><div class="wrap footer-inner"><strong>C.U.A.C.</strong><a href="#home">홈으로 <span aria-hidden="true">↑</span></a></div></footer>
+  <footer id="club-footer" hidden>
+    <div class="wrap footer-inner">
+      <strong>C.U.A.C.</strong>
+      <address class="footer-contact">
+        <span>회장: 방찬유 <a href="tel:01021240596">010 - 2124 - 0596</a></span>
+        <span>전남광주통합특별시 동구 조선대길 87 5층 5133 C.U.A.C</span>
+      </address>
+    </div>
+  </footer>
   <dialog id="detail" aria-labelledby="detail-title"><form method="dialog"><button class="close" aria-label="닫기">×</button></form><div id="detail-content"></div></dialog>
   <dialog id="activity-editor" aria-labelledby="activity-editor-title">
     <form id="activity-form">
