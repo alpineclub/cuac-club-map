@@ -1,4 +1,5 @@
 name: Publish club site and weather
+run-name: ${{ github.event_name == 'schedule' && format('Weather schedule {0} UTC', github.event.schedule) || format('Weather publication ({0})', github.event_name) }}
 
 on:
   push:

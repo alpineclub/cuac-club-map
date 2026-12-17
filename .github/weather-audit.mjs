@@ -1,0 +1,72 @@
+import { appendFile } from "node:fs/promises";
+import { setTimeout as wait } from "node:timers/promises";
+
+const repo = process.env.GITHUB_REPOSITORY;
+const workflow = "/repos/" + repo + "/actions/workflows/publish.yml";
+const base = "https://socialenc.github.io/cuac-club-map/";
+const timezone = "Asia/Seoul";
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format();
+const local = value => value ? new Date(value).toLocaleString("ko-KR", { timeZone: timezone, hour12: false }) : "—";
+const morning = new Date(today + "T05:45:00+09:00");
+const summary = [];
+
+async function api(path, options = {}) {
+  const response = await fetch("https://api.github.com" + path, {
+    ...options,
+    headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + process.env.GH_TOKEN },
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) throw new Error("GitHub API: " + response.status);
+  if (response.status !== 204) return response.json();
+}
+
+async function publicReading() {
+  const url = new URL("map/weather-data.json", base);
+  url.searchParams.set("audit", Date.now());
+  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error("Public map data HTTP " + response.status);
+  const data = await response.json();
+  const ready = data.date === today && new Date(data.updatedAt) >= morning &&
+    data.stations?.length === 42 && data.failed?.length === 0;
+  return { data, ready, at: new Date() };
+}
+
+const safeReading = () => publicReading().catch(error => ({ ready: false, error: error.message }));
+let reading = await safeReading();
+try {
+  if (!reading.ready) {
+    await api(workflow + "/dispatches", {
+      method: "POST", body: JSON.stringify({ ref: "main" })
+    });
+    summary.push("공개 예보가 없거나 일부 지점이 누락되어 클라우드 복구 실행을 요청했습니다.", "");
+    for (let attempt = 0; attempt < 18 && !reading.ready; attempt++) {
+      await wait(20000);
+      reading = await safeReading();
+    }
+  }
+  const since = encodeURIComponent(">=" + morning.toISOString());
+  const { workflow_runs: runs } = await api(workflow + "/runs?per_page=25&created=" + since);
+  summary.push(
+    "| 예약(한국시간) | 실제 시작 | 게시 완료 | 상태 |",
+    "|---|---|---|---|"
+  );
+  for (const [time, cron] of [["05:45", "45 20"], ["06:00", "0 21"], ["06:15", "15 21"]]) {
+    const run = runs.find(item => item.event === "schedule" &&
+      item.display_title === "Weather schedule " + cron + " * * * UTC");
+    const deploy = run && (await api("/repos/" + repo + "/actions/runs/" + run.id + "/jobs")).jobs
+      .find(job => job.name === "deploy");
+    const published = deploy?.steps?.find(step => step.name === "Deploy the club site" && step.conclusion === "success");
+    const planned = new Date(today + "T" + time + ":00+09:00");
+    const lag = run && Math.max(0, Math.round((new Date(run.run_started_at) - planned) / 60000));
+    summary.push(run
+      ? "| " + time + " | " + local(run.run_started_at) + " (" + lag + "분 차이) | " + local(published?.completed_at) + " | [" +
+        (run.conclusion ?? run.status) + "](" + run.html_url + ") |"
+      : "| " + time + " | — | — | 아직 실행 기록 없음 |");
+  }
+  summary.push("", "공개 데이터 수집 시각: " + local(reading.data?.updatedAt),
+    "", "공개 주소에서 확인한 시각: " + local(reading.at),
+    "", reading.ready ? "오늘 예보 42개 지점 확인." : (reading.error ?? "오늘 예보 42개 지점을 확인하지 못했습니다."));
+} finally {
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
+}
+if (!reading.ready) throw new Error("Public forecast was not refreshed after the recovery attempt");
