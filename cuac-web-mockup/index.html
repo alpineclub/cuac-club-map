@@ -7,10 +7,10 @@
   <meta name="activity-store" content="https://script.google.com/macros/s/AKfycbyqSMp9HQkSIpcuOyOPpLAXRPoxaSVh01H0yLPjp1qlo0ITWG5gxu8zUPllTsKkfnRU9g/exec">
   <title>C.U.A.C. — 산악회 활동 기록</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=club-footer">
+  <link rel="stylesheet" href="style.css?v=club-review">
   <script src="app.js?v=club-footer" defer></script>
-  <script src="activity.js?v=photo-filters" defer></script>
-  <script src="club-records.js?v=1" defer></script>
+  <script src="activity.js?v=club-review" defer></script>
+  <script src="club-records.js?v=club-review" defer></script>
 </head>
 <body class="club-site">
   <header class="masthead">
@@ -34,7 +34,7 @@
       </div>
     </section>
     <section id="activities" class="wrap content-section club-section" aria-labelledby="activities-title" hidden>
-      <div class="activity-heading"><h2 id="activities-title">최근 활동</h2><button type="button" id="activity-more" aria-expanded="false" aria-controls="activity-manage">더보기</button></div>
+      <div class="activity-heading"><h2 id="activities-title">최근 활동</h2><button type="button" id="activity-more" aria-expanded="false" aria-controls="activity-manage">기록 관리</button></div>
       <div id="activity-manage" hidden>
         <button type="button" id="activity-add">활동 추가</button>
         <button type="button" id="activity-edit-mode" aria-pressed="false">수정·삭제</button>
@@ -56,7 +56,10 @@
     </section>
     <section id="photos" class="wrap content-section club-section" aria-labelledby="photos-title" hidden>
       <h2 id="photos-title">사진</h2>
-      <label class="club-filter">활동 유형 <select id="photo-filter"></select></label>
+      <div class="club-tools">
+        <label class="club-filter">활동 유형 <select id="photo-filter"></select></label>
+        <label class="club-filter">연도 <select id="photo-year"><option value="">전체</option></select></label>
+      </div>
       <p id="photo-status" class="club-status" role="status">사진을 불러오는 중입니다.</p>
       <div class="photo-cards" id="photo-list"></div>
     </section>
@@ -70,17 +73,22 @@
       <p id="equipment-status" class="club-status" role="status">기록을 불러오는 중입니다.</p>
       <button type="button" class="club-button" id="equipment-retry" hidden>다시 불러오기</button>
       <table class="club-table" id="equipment-table" hidden>
-        <thead><tr><th scope="col">장비</th><th scope="col">규격</th><th scope="col">대여 상태</th></tr></thead>
+        <thead><tr><th scope="col">장비</th><th scope="col">규격</th><th scope="col">남은 수량</th><th scope="col">대여 상태·반납 예정</th></tr></thead>
         <tbody id="equipment-rows"></tbody>
       </table>
     </section>
     <section id="school" class="wrap content-section club-section" aria-labelledby="school-title" hidden>
       <h2 id="school-title">등산학교</h2>
-      <label class="club-filter">교육 검색 <input id="school-filter" type="search" placeholder="학교·반·과정 이름"></label>
+      <div class="club-tools">
+        <label class="club-filter">교육 검색 <input id="school-filter" type="search" placeholder="학교·반·과정 이름"></label>
+        <label class="club-filter">모집 상태 <select id="school-recruitment">
+          <option value="">전체</option><option>모집 예정</option><option>모집 중</option><option>마감</option><option>일정 미정</option>
+        </select></label>
+      </div>
       <p id="school-status" class="club-status" role="status">기록을 불러오는 중입니다.</p>
       <button type="button" class="club-button" id="school-retry" hidden>다시 불러오기</button>
       <table class="club-table" id="school-table" hidden>
-        <thead><tr><th scope="col">학교</th><th scope="col">반</th><th scope="col">날짜</th><th scope="col">과정 이름</th></tr></thead>
+        <thead><tr><th scope="col">학교</th><th scope="col">반</th><th scope="col">날짜</th><th scope="col">과정 이름·모집 상태</th></tr></thead>
         <tbody id="school-rows"></tbody>
       </table>
     </section>
@@ -92,6 +100,11 @@
         <button type="button" class="club-button" data-schedule-step="1" aria-label="다음 달">→</button>
         <button type="button" class="club-button" id="schedule-today">이번 달</button>
       </div>
+      <div class="schedule-calendar" id="schedule-calendar" role="group" aria-label="날짜별 일정" hidden>
+        <div class="schedule-week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div class="schedule-days" id="schedule-days"></div>
+      </div>
+      <button type="button" class="club-button" id="schedule-all" hidden>이달 전체 일정</button>
       <p id="schedule-status" class="club-status" role="status">기록을 불러오는 중입니다.</p>
       <button type="button" class="club-button" id="schedule-retry" hidden>다시 불러오기</button>
       <table class="club-table" id="schedule-table" hidden>

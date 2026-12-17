@@ -1,5 +1,6 @@
 (() => {
   const get = id => document.getElementById(id);
+  const detail = get("detail");
   const editor = get("activity-editor");
   const form = get("activity-form");
   const filters = ["전체", "산행", "클라이밍", "암벽등반", "행사·대회", "기타"];
@@ -27,7 +28,7 @@
     }
     return image;
   }
-  function showDetail(row, fullImage = false) {
+  function showDetail(row, gallery = null, index = 0) {
     const title = node("h2", "", row.title);
     title.id = "detail-title";
     const copy = node("div", "detail-copy");
@@ -37,11 +38,29 @@
     container.replaceChildren();
     if (row.photo) {
       const visual = photo(row);
-      if (fullImage) visual.classList.add("full-photo");
+      if (gallery) visual.classList.add("full-photo");
       container.append(visual);
     }
     container.append(copy);
-    get("detail").showModal();
+    if (gallery && gallery.length > 1) {
+      const controls = node("div", "gallery-controls");
+      const count = node("span", "", (index + 1) + " / " + gallery.length);
+      count.setAttribute("aria-live", "polite");
+      for (const [step, label] of [[-1, "이전 사진"], [1, "다음 사진"]]) {
+        const arrow = node("button", "club-button", label);
+        arrow.type = "button";
+        arrow.dataset.galleryStep = step;
+        arrow.disabled = !gallery[index + step];
+        arrow.onclick = () => {
+          showDetail(gallery[index + step], gallery, index + step);
+          (detail.querySelector('[data-gallery-step="' + step + '"]:enabled') ?? detail.querySelector(".close")).focus();
+        };
+        controls.append(arrow);
+      }
+      controls.insertBefore(count, controls.lastChild);
+      container.append(controls);
+    }
+    if (!detail.open) detail.showModal();
   }
   function card(row, featured = false) {
     const tile = node("button", featured ? "activity-feature-card" : "activity-row");
@@ -80,15 +99,17 @@
   }
   function renderPhotos(source = rows) {
     const type = get("photo-filter").value;
-    const photos = source.filter(row => /^https:\/\//.test(row.photo) && (type === "전체" || row.type === type))
+    const year = get("photo-year").value;
+    const photos = source.filter(row => /^https:\/\//.test(row.photo) &&
+        (type === "전체" || row.type === type) && (!year || row.date.startsWith(year + "-")))
       .toSorted((a,b) => b.date.localeCompare(a.date));
     if (photoStatus === "ready") get("photo-status").textContent = photos.length ? "" :
-      type === "전체" ? "등록된 활동 사진이 없습니다." : "이 유형의 활동 사진이 없습니다.";
-    get("photo-list").replaceChildren(...photos.map(row => {
+      type === "전체" && !year ? "등록된 활동 사진이 없습니다." : "조건에 맞는 사진이 없습니다.";
+    get("photo-list").replaceChildren(...photos.map((row, index) => {
       const tile = node("button", "photo");
       tile.type = "button";
       tile.append(photo(row), node("strong", "", row.title), node("small", "", row.date + " · " + row.type));
-      tile.onclick = () => showDetail(row, true);
+      tile.onclick = () => showDetail(row, photos, index);
       return tile;
     }));
   }
@@ -97,6 +118,16 @@
     get("photo-filter").append(option);
   }
   get("photo-filter").onchange = () => renderPhotos();
+  get("photo-year").onchange = () => renderPhotos();
+  detail.addEventListener("keydown", event => {
+    const step = {ArrowLeft:-1, ArrowRight:1}[event.key];
+    if (!step) return;
+    const control = detail.querySelector('[data-gallery-step="' + step + '"]:enabled');
+    if (control) {
+      event.preventDefault();
+      control.click();
+    }
+  });
   for (const label of filters) {
     const chip = node("button", "", label);
     chip.type = "button";
@@ -118,6 +149,12 @@
   async function load() {
     rows = (await request()).rows;
     photoStatus = "ready";
+    const yearSelect = get("photo-year");
+    const selected = yearSelect.value;
+    const years = [...new Set(rows.filter(row => /^https:\/\//.test(row.photo))
+      .map(row => row.date.slice(0, 4)))].sort().reverse();
+    yearSelect.replaceChildren(new Option("전체", ""), ...years.map(year => new Option(year + "년", year)));
+    yearSelect.value = years.includes(selected) ? selected : "";
     render();
   }
   function edit(row) {
