@@ -869,10 +869,9 @@ function switchMode(next){
   by("add-place").reset();
   document.body.dataset.mapMode=mode;
   const [mountain,author,file,license]=mountainCredits[mode];
-  by("mountain-credit").hidden=mode==="weather";
   by("mountain-credit").textContent="배경 · "+mountain+" / "+author+" · 화면에 맞춰 자름";
   by("mountain-credit").href=file?"https://commons.wikimedia.org/wiki/File:"+file:"backgrounds/climbing-user.png";
-  by("mountain-license").hidden=!license||mode==="weather";
+  by("mountain-license").hidden=!license;
   if(license){
     by("mountain-license").textContent="CC "+license.replace("/"," ").toUpperCase();
     by("mountain-license").href="https://creativecommons.org/licenses/"+license+"/";

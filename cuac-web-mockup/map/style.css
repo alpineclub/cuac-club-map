@@ -2,7 +2,7 @@
 .map-main{padding-block:clamp(24px,4vw,48px);min-height:calc(100svh - var(--header-height))}
 body[data-map-mode]{background:#293338;background-image:linear-gradient(180deg,#121e2570,#121e2540 60%,#121e2570),var(--mountain-photo);background-position:center,center 48%;background-size:cover;background-repeat:no-repeat}
 [data-map-mode=peaks]{--mountain-photo:url("backgrounds/everest.webp")}
-body[data-map-mode=weather]{background:#eef2f4}
+body[data-map-mode=weather]{--mountain-photo:url("backgrounds/weather-clouds.webp");background-size:cover,auto clamp(720px,100svh,1050px);background-position:center,right top;background-color:#142c46}
 [data-map-mode=gwangju]{--mountain-photo:url("backgrounds/mudeung-columns.webp")}
 body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png");background-image:linear-gradient(180deg,#121e2559,#121e251a 55%,#121e2550),var(--mountain-photo);background-position:center,center 42%}
 .map-heading{margin-bottom:20px}
@@ -38,7 +38,6 @@ body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png
 [data-map-mode=weather] .tile:is(:hover,:focus-visible){stroke:#245fc1}
 [data-map-mode=weather] .tile[aria-pressed=true]{fill:#1957cf;stroke:#fff}
 [data-map-mode=weather] .admin-edge.hex-border{stroke:#776d60;stroke-width:2}
-[data-map-mode=weather] .map-heading h1{color:#142237;text-shadow:none}
 [data-map-mode=weather] .map-main{--accent:#dce8ff}
 [data-map-mode=weather] .gray-key,[data-map-mode=weather] .temperature-key{display:none}
 #weather-panel{padding:22px 16px 16px}
