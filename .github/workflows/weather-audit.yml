@@ -19,12 +19,15 @@ jobs:
     timeout-minutes: 12
     env:
       GH_TOKEN: ${{ github.token }}
-      WEATHER_REPORT: ${{ runner.temp }}/weather-report.txt
     steps:
       - uses: actions/checkout@v4
       - run: node .github/weather-audit.mjs
+        env:
+          WEATHER_REPORT: ${{ runner.temp }}/weather-report.txt
       - name: Publish the cloud audit receipt
         if: always()
+        env:
+          WEATHER_REPORT: ${{ runner.temp }}/weather-report.txt
         run: |
           set -eu
           day=$(TZ=Asia/Seoul date +%F)
