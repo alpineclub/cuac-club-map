@@ -270,11 +270,10 @@ function contextGrid(polygons,cells,originX,originY,radius,padding){
   return shapes.join("");
 }
 const regionalBackdrop=contextGrid(Object.values(nearbyRegions).flat(),tiles,17,25,radius,420);
-const weatherBackdrop=contextGrid(Object.values(nearbyRegions).flat(),weatherTiles,17,25,weatherRadius,420);
 const weatherBorders=tileBorders(weatherTiles,()=>true);
 const cityBackdrop=contextGrid(regions["South Jeolla"],cityTiles,cityLeft,cityTop,cityTiles[0].radius,38);
 function showBoundaries(){
-  const context=mode==="weather"?weatherBackdrop:cityMode()?cityBackdrop:regionalBackdrop;
+  const context=mode==="weather"?"":cityMode()?cityBackdrop:regionalBackdrop;
   by("surroundings").replaceChildren(element("path",{d:context,class:"context-land"}));
   const border=element("path",{d:mode==="weather"?weatherBorders:cityMode()?districtBorders:regionalBorders,class:"admin-edge hex-border"});
   const names=(mode==="weather"?[]:cityMode()?districtNames:regionNames).map(([name,lon,lat])=>{
@@ -293,10 +292,6 @@ function weather(cell){
   if(!forecast||weatherSnapshot?.date!==koreaDate.format()) return null;
   return {...forecast,station,warning:weatherWarnings.get(cell.id)||weatherSnapshot.warnings?.[station.code]?.join(" · ")};
 }
-function temperatureColor(temperature){
-  const fraction=Math.max(0,Math.min(1,(temperature+12)/48));
-  return "hsl("+(225-fraction*220)+" 64% 73%)";
-}
 function weatherText(forecast){
   if(!forecast) return "이 시간대의 기상청 예보 없음";
   const {station,temperature,condition,precipitation,hour,warning}=forecast;
@@ -311,13 +306,6 @@ function updateWeatherDisplay(){
   const fresh=weatherSnapshot?.date===koreaDate.format();
   const temperatures=weatherTiles.map(cell=>weather(cell)?.temperature).filter(Number.isFinite);
   by("weather-key").hidden=!temperatures.length;
-  if(temperatures.length){
-    const low=Math.min(...temperatures),high=Math.max(...temperatures);
-    by("low-temp").textContent=low+"°C";
-    by("high-temp").textContent=high+"°C";
-    const stops=Array.from({length:9},(_,i)=>temperatureColor(low+(high-low)*i/8));
-    by("legend").style.setProperty("--weather-ramp","linear-gradient(90deg,"+stops.join(",")+")");
-  }
   by("weather-update").textContent=fresh
     ? "기상청 동네예보 · "+weatherTime.format(new Date(weatherSnapshot.updatedAt))+" 수집"+
       (weatherSnapshot.warnings===null?" · 특보 조회 실패":"")+(weatherSnapshot.failed.length?" · 일부 지역 미수신":"")
@@ -369,6 +357,10 @@ function loadWeather(){
         if(labelCell) weatherLabels.set(labelCell.id,weatherNames.get(station.name));
       }
       weatherSnapshot=snapshot;
+      if(mode==="weather"&&!selected){
+        const initial=[...weatherLabels].find(([,name])=>name==="광주")??weatherLabels.entries().next().value;
+        selected=weatherTiles.find(cell=>cell.id===initial?.[0])??null;
+      }
       weatherError=false;
     }).catch(()=>{weatherError=true;})
     .finally(()=>{
@@ -393,7 +385,7 @@ function renderMap(){
   for(const cell of visible){
     const places=groups.get(cell.id)??[];
     const climate=mode==="weather"?weather(cell):null;
-    const color=mode==="weather" ? (climate?temperatureColor(climate.temperature):"#e2e7e3")
+    const color=mode==="weather" ? (cell.region==="North Jeolla"?"#f7f5f0":"#e9e5dd")
       : places.length ? "#85b899" : cell.gw ? "#a8c8b3" : (cell.col+cell.row)%3===0 ? "#c8dbcb" : "#b9d1be";
     const points=tileVertices(cell).join(" ");
     const tile=element("polygon",{points,fill:color,role:"button",
@@ -413,16 +405,20 @@ function renderMap(){
   by("cells").replaceChildren(shapes);
   by("labels").replaceChildren(labels);
 }
+function weatherGlyph(forecast){
+  if(forecast.warning) return "×";
+  if(forecast.precipitation) return forecast.precipitation.includes("눈")&&!forecast.precipitation.includes("비")?"❄":"☂";
+  return /맑음/.test(forecast.condition)?"☀︎":"☁︎";
+}
 function weatherBadge(cell,forecast,name){
   const compact=matchMedia("(max-width:720px)").matches;
   const size=compact?16:15, width=(size*5.25)/fitScale, height=(size*1.5)/fitScale;
-  const glyph=forecast.warning?"×":forecast.precipitation
-    ? (forecast.precipitation.includes("눈")&&!forecast.precipitation.includes("비")?"❄":"☂")
-    : /맑음/.test(forecast.condition)?"☀︎":"☁︎";
+  const glyph=weatherGlyph(forecast);
   const group=element("g",{class:"weather-badge","data-weather-cell":cell.id,transform:`translate(${cell.x},${cell.y})`});
-  group.append(element("rect",{x:-width/2,y:-height/2,width,height,rx:3/fitScale}));
+  const x=width/2,y=height/2,tip=7/fitScale;
+  group.append(element("polygon",{points:`${-x},${-y} ${x-tip},${-y} ${x},0 ${x-tip},${y} ${-x},${y}`}));
   const label=element("text",{y:0,"dominant-baseline":"central","font-size":size/fitScale,"text-anchor":"middle"});
-  label.append(element("tspan",{class:forecast.warning?"weather-alert":"weather-glyph"},glyph),
+  label.append(element("tspan",{class:forecast.warning?"weather-alert":glyph==="☀︎"?"weather-glyph weather-sun":"weather-glyph"},glyph),
     element("tspan",{},` ${name} │ `),element("tspan",{class:"weather-degrees"},forecast.temperature+"°"));
   group.append(label);
   return group;
@@ -470,6 +466,7 @@ function select(id){
   selected=eligible().find(t=>t.id===id)??null;
   for(const shape of svg.querySelectorAll("[data-cell][aria-pressed=true]")) shape.setAttribute("aria-pressed","false");
   svg.querySelector('[data-cell="'+id+'"]')?.setAttribute("aria-pressed","true");
+  if(mode==="weather") renderMap();
   renderSelection();
 }
 svg.addEventListener("click",event=>{
@@ -786,23 +783,32 @@ function renderSelection(){
   by("expanded-actions").hidden=!expanded;
   const regionNames={Gwangju:"광주","South Jeolla":"전남","North Jeolla":"전북"};
   const area=selected&&(regionNames[selected.region]??selected.region);
-  by("weather-result").hidden=mode!=="weather"||!selected;
   by("selection-heading").textContent=selected&&area?area+" · "+titles[mode]:titles[mode];
   if(mode==="weather"){
     const c=selected&&weather(selected);
     by("selection-status").textContent=selected?weatherText(c):"지도에서 구역을 선택하면 동네예보가 나옵니다.";
-    by("weather-result").replaceChildren();
+    const result=by("weather-result");
+    result.replaceChildren();
     if(selected){
-      by("weather-result").textContent=c
-        ? (weatherNames.get(c.station.name)??c.station.name)+" · "+c.temperature+"°C · "+c.condition
-        : by("selection-status").textContent;
       if(c){
+        const summary=document.createElement("div");
+        summary.className="weather-reading";
+        const temp=document.createElement("strong");
+        temp.textContent=c.temperature+"°";
+        const icon=document.createElement("span");
+        icon.className="weather-reading-icon";
+        icon.setAttribute("aria-hidden","true");
+        icon.textContent=weatherGlyph(c);
+        summary.append(temp,icon);
+        const locality=document.createElement("strong");
+        locality.className="weather-reading-place";
+        locality.textContent=(weatherNames.get(c.station.name)??c.station.name)+" · "+c.condition;
         const details=document.createElement("small");
         details.textContent=[c.station.station+" 기준",c.hour===null?"일 최저·최고 예보":String(c.hour).padStart(2,"0")+":00 예보",
           c.carried?"전날 발표":null,c.precipitation&&c.precipitation!==c.condition?c.precipitation:null,c.warning].filter(Boolean).join(" · ");
-        by("weather-result").append(details);
-      }
-    }
+        result.append(summary,locality,details);
+      }else result.textContent=by("selection-status").textContent;
+    }else result.textContent=weatherError?"오늘 기상청 예보를 가져오지 못했습니다.":"지역을 선택하면 예보가 표시됩니다.";
   }else{
     by("selection-status").textContent=selected ? list.length?(list.length+"곳"+(!expanded&&list.length>3?" 중 3곳 표시":"")):"등록된 장소가 없습니다." : "표시가 있는 육각형을 누르면 장소를 볼 수 있습니다.";
   }
@@ -857,9 +863,10 @@ function switchMode(next){
   by("add-place").reset();
   document.body.dataset.mapMode=mode;
   const [mountain,author,file,license]=mountainCredits[mode];
+  by("mountain-credit").hidden=mode==="weather";
   by("mountain-credit").textContent="배경 · "+mountain+" / "+author+" · 화면에 맞춰 자름";
   by("mountain-credit").href=file?"https://commons.wikimedia.org/wiki/File:"+file:"backgrounds/climbing-user.png";
-  by("mountain-license").hidden=!license;
+  by("mountain-license").hidden=!license||mode==="weather";
   if(license){
     by("mountain-license").textContent="CC "+license.replace("/"," ").toUpperCase();
     by("mountain-license").href="https://creativecommons.org/licenses/"+license+"/";
@@ -870,7 +877,7 @@ function switchMode(next){
   by("official-count").textContent="총 "+namedPeaks.length+"곳 · 산림청 선정 "+forestPeaks.length+"곳 · 지역 산행 자료 "+regionalPeaks.length+"곳";
   for(const button of document.querySelectorAll("[data-mode]")) button.setAttribute("aria-pressed",String(next===button.dataset.mode));
   by("weather-key").hidden=true;
-  by("weather-periods").hidden=mode!=="weather";
+  by("weather-panel").hidden=mode!=="weather";
   by("weather-update").hidden=mode!=="weather";
   by("weather-source").hidden=mode!=="weather";
   resetCamera();

@@ -2,7 +2,7 @@
 .map-main{padding-block:clamp(24px,4vw,48px);min-height:calc(100svh - var(--header-height))}
 body[data-map-mode]{background:#293338;background-image:linear-gradient(180deg,#121e2570,#121e2540 60%,#121e2570),var(--mountain-photo);background-position:center,center 48%;background-size:cover;background-repeat:no-repeat}
 [data-map-mode=peaks]{--mountain-photo:url("backgrounds/everest.webp")}
-body[data-map-mode=weather]{--mountain-photo:url("backgrounds/weather-clouds.webp");background-size:cover,auto clamp(720px,100svh,1050px);background-position:center,right top;background-color:#142c46}
+body[data-map-mode=weather]{background:#eef2f4}
 [data-map-mode=gwangju]{--mountain-photo:url("backgrounds/mudeung-columns.webp")}
 body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png");background-image:linear-gradient(180deg,#121e2559,#121e251a 55%,#121e2550),var(--mountain-photo);background-position:center,center 42%}
 .map-heading{margin-bottom:20px}
@@ -24,13 +24,35 @@ body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png
 .rain-key{color:#174c69}
 .cloud{fill:#fff;stroke:#405367;stroke-width:.9px;paint-order:stroke;font:var(--cell-rain,15px) "Segoe UI Symbol",sans-serif;text-anchor:middle}
 .cloud-key{color:#405367}
-.weather-badge rect{fill:#112434;stroke:#ffffff70;stroke-width:1;vector-effect:non-scaling-stroke}
+.weather-badge polygon{fill:#fff;stroke:#20252c;stroke-width:1.2;vector-effect:non-scaling-stroke}
 .weather-badge{pointer-events:auto;cursor:pointer}
-.weather-badge text{fill:#fff;font-weight:650}
-.weather-glyph{fill:#f5e6ad;font-family:"Segoe UI Symbol",sans-serif}
-.weather-degrees{fill:#b6e0ff}
-.weather-alert{fill:#ff8989;font-weight:800}
-#weather-result small{display:block;margin-top:4px;color:#536052}
+.weather-badge text{fill:#18212b;font-weight:700}
+.weather-glyph{fill:#52667d;font-family:"Segoe UI Symbol",sans-serif}
+.weather-sun{fill:#9e5300}
+.weather-alert{fill:#a12236;font-weight:800}
+[data-map-mode=weather] .canvas{background:#d0dee7}
+[data-map-mode=weather] .tile{stroke:#b5afa4}
+[data-map-mode=weather] .tile:is(:hover,:focus-visible){stroke:#245fc1}
+[data-map-mode=weather] .tile[aria-pressed=true]{fill:#1957cf;stroke:#fff}
+[data-map-mode=weather] .admin-edge.hex-border{stroke:#776d60;stroke-width:2}
+[data-map-mode=weather] .map-heading h1{color:#142237;text-shadow:none}
+[data-map-mode=weather] .map-main{--accent:#dce8ff}
+[data-map-mode=weather] .gray-key,[data-map-mode=weather] .temperature-key{display:none}
+#weather-panel{padding:22px 16px 16px}
+#weather-panel h2{font-size:clamp(24px,3vw,37px);letter-spacing:-.045em;line-height:1.18;color:#121b29}
+#weather-panel #weather-periods{position:static;width:100%;margin:15px 0;padding:0;border-bottom:1px solid #bbc7d4;border-radius:0}
+#weather-panel #weather-periods button{flex:1;color:#233852;border-bottom:3px solid transparent;border-radius:0;padding-inline:4px}
+#weather-panel #weather-periods button:hover{background:#f0f5ff}
+#weather-panel #weather-periods [aria-pressed=true]{border-bottom-color:#1957cf;background:#fff}
+#weather-result{display:block;background:#1957cf;color:white;padding:15px;overflow-wrap:anywhere}
+.weather-reading{display:flex;align-items:center;justify-content:space-between;line-height:1;margin-bottom:8px}
+.weather-reading strong{font-size:clamp(44px,6vw,76px);letter-spacing:-.07em}
+.weather-reading-icon{font:clamp(34px,5vw,57px)/1 "Segoe UI Symbol",sans-serif}
+.weather-reading-place{font-size:20px}
+#weather-result small{display:block;margin-top:4px;color:#fff;font-size:13px}
+@media(max-width:720px){
+  #weather-panel{padding:16px 12px 12px}
+}
 #labels{pointer-events:none}
 #boundaries{pointer-events:none}
 #surroundings{pointer-events:none}
@@ -63,7 +85,7 @@ button:hover:not(:disabled){background:#efe4d3}
 #legend b{color:#b11b2b}
 .ramp{display:inline-block;width:40px;height:9px;background:var(--weather-ramp)}
 aside{padding:16px}
-#map-view aside:not(:has(.place,#weather-result:not([hidden]),#more:not([hidden]),#peak-directory:not([hidden]))){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
+#map-view aside:not(:has(.place,#weather-panel:not([hidden]),#more:not([hidden]),#peak-directory:not([hidden]))){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
 #peak-directory summary{cursor:pointer;font-weight:700}
 #peak-links{margin:8px 0;max-height:340px;overflow:auto;padding-inline-start:3em}
 #peak-links li::marker{font-variant-numeric:tabular-nums}
