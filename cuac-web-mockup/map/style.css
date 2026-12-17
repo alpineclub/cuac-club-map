@@ -137,3 +137,31 @@ dialog::backdrop{background:#18352dcc}
   #weather-periods{position:relative;top:auto;left:auto;width:max-content;margin:7px 0 0 7px}
   #weather-periods button{min-height:40px}
 }
+
+body[data-map-mode] {
+  isolation: isolate;
+  background-image: none;
+}
+body[data-map-mode]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg,#121e2570,#121e2540 60%,#121e2570), var(--mountain-photo) center 48% / cover no-repeat;
+}
+body[data-map-mode=weather]::before { background-position: center, right top; background-size: cover, auto clamp(720px,100svh,1050px); }
+body[data-map-mode=climbing]::before { background-image: linear-gradient(180deg,#121e2559,#121e251a 55%,#121e2550),var(--mountain-photo); background-position: center,center 42%; }
+#map-view aside { overflow-anchor: none; }
+#map-view aside, #map-view aside .place, #map-view aside :is(button,input,select,textarea,details,form), #note-dialog, #note-dialog :is(button,input,select,textarea) {
+  background-color: #fff;
+  border-color: #000;
+}
+#peak-links button, #map-view aside .place-tools button { border: 1px solid #000; }
+#map-view aside button:hover:not(:disabled), #note-dialog button:hover:not(:disabled) { background-color: #f2f2f2; }
+.place-notes { grid-column: 2 / -1; min-width: 0; font-size: 13px; }
+.place-notes h3 { font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; margin: 0 0 4px; }
+.place-notes ul { list-style: none; margin: 0; padding: 0; }
+.place-notes li { white-space: pre-wrap; overflow-wrap: anywhere; padding: 5px 0; }
+.place-notes li + li { border-top: 1px solid #000; }
+.place-notes time { font-variant-numeric: tabular-nums; }

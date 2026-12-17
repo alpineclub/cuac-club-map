@@ -6,6 +6,12 @@
   const filters = ["전체", "산행", "클라이밍", "암벽등반", "행사·대회", "기타"];
   const endpoint = document.querySelector('meta[name="activity-store"]')?.content;
   const fields = ["title", "date", "type", "place", "photo", "note"];
+  let gallery = [], galleryReady = false, galleryPending;
+  const galleryEditor = get("gallery-editor");
+  const galleryForm = get("gallery-form");
+  const galleryPick = get("gallery-pick");
+  const galleryMessage = get("gallery-message");
+  const photoSource = row => /^https:\/\//.test(row.photo) || /^data:image\/jpeg;base64,/.test(row.photo);
   let photoStatus = "loading";
   let rows = [], filter = "전체", managing = false, edited = null, busy = false;
 
@@ -17,7 +23,7 @@
   }
   function photo(row) {
     const image = node("span", "visual activity-image");
-    if (/^https:\/\//.test(row.photo)) {
+    if (photoSource(row)) {
       const img = node("img");
       img.src = row.photo;
       img.alt = "";
@@ -32,7 +38,7 @@
     const title = node("h2", "", row.title);
     title.id = "detail-title";
     const copy = node("div", "detail-copy");
-    copy.append(title, node("p", "", row.date + " · " + row.type + " · " + row.place));
+    copy.append(title, node("p", "", [row.date,row.type,row.place].filter(Boolean).join(" · ")));
     if (row.note) copy.append(node("p", "activity-note", row.note));
     const container = get("detail-content");
     container.replaceChildren();
@@ -100,11 +106,12 @@
   function renderPhotos(source = rows) {
     const type = get("photo-filter").value;
     const year = get("photo-year").value;
-    const photos = source.filter(row => /^https:\/\//.test(row.photo) &&
+    const photos = [...source, ...gallery].filter(row => photoSource(row) &&
         (type === "전체" || row.type === type) && (!year || row.date.startsWith(year + "-")))
       .toSorted((a,b) => b.date.localeCompare(a.date));
-    if (photoStatus === "ready") get("photo-status").textContent = photos.length ? "" :
-      type === "전체" && !year ? "등록된 활동 사진이 없습니다." : "조건에 맞는 사진이 없습니다.";
+    if (photoStatus === "ready" && galleryReady) get("photo-status").textContent = photos.length ? "" :
+      type === "전체" && !year ? "등록된 사진이 없습니다." : "조건에 맞는 사진이 없습니다.";
+    if (photos.length) get("photo-status").textContent = "";
     get("photo-list").replaceChildren(...photos.map((row, index) => {
       const tile = node("button", "photo");
       tile.type = "button";
@@ -134,9 +141,10 @@
     chip.onclick = () => { filter = label; render(); };
     get("activity-filters").append(chip);
   }
-  async function request(body) {
+  async function request(body, view) {
     if (!endpoint) throw Error("공유 저장소 연결이 필요합니다.");
     const url = new URL(endpoint);
+    if (view) url.searchParams.set("view", view);
     const settings = {signal: AbortSignal.timeout(20000)};
     if (body) Object.assign(settings, {method:"POST", body:JSON.stringify(body)});
     else url.searchParams.set("v", Date.now());
@@ -149,14 +157,109 @@
   async function load() {
     rows = (await request()).rows;
     photoStatus = "ready";
+    refreshPhotoYears();
+    render();
+  }
+  function refreshPhotoYears() {
     const yearSelect = get("photo-year");
     const selected = yearSelect.value;
-    const years = [...new Set(rows.filter(row => /^https:\/\//.test(row.photo))
+    const years = [...new Set([...rows,...gallery].filter(photoSource)
       .map(row => row.date.slice(0, 4)))].sort().reverse();
     yearSelect.replaceChildren(new Option("전체", ""), ...years.map(year => new Option(year + "년", year)));
     yearSelect.value = years.includes(selected) ? selected : "";
-    render();
   }
+  async function compressPhoto(file) {
+    if (file.size > 20 * 1024 * 1024) throw Error("20MB 이하의 사진을 선택해 주세요.");
+    const bitmap = await createImageBitmap(file);
+    try {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      for (const side of [960,720,540,400,280]) {
+        const ratio = Math.min(1,side / Math.max(bitmap.width,bitmap.height));
+        canvas.width = Math.max(1,Math.round(bitmap.width * ratio));
+        canvas.height = Math.max(1,Math.round(bitmap.height * ratio));
+        context.fillStyle = "#fff";
+        context.fillRect(0,0,canvas.width,canvas.height);
+        context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        for (const quality of [.78,.6,.42]) {
+          const image = canvas.toDataURL("image/jpeg",quality).split(",")[1];
+          if (image && image.length <= 48000) return image;
+        }
+      }
+      throw Error("사진을 올릴 크기로 줄이지 못했습니다.");
+    } finally { bitmap.close(); }
+  }
+  function showGalleryForm() {
+    const row = gallery.find(entry => entry.id === galleryPick.value);
+    for (const field of ["title","date","type"]) galleryForm.elements[field].value =
+      row?.[field] ?? (field === "type" ? filters[1] : field === "date" ?
+        new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",dateStyle:"short"}).format(new Date()) : "");
+    galleryForm.elements.image.value = "";
+    galleryForm.elements.image.required = !row;
+    get("gallery-delete").hidden = !row;
+    galleryMessage.textContent = "";
+  }
+  async function refreshGallery() {
+    const result = await request(null,"gallery");
+    if (!Array.isArray(result.rows)) throw Error("공유 사진을 불러오지 못했습니다.");
+    const firstLoad = !galleryReady;
+    galleryReady = true;
+    const key = items => items.map(({id,version}) => id + ":" + version).join("|");
+    if (key(result.rows) === key(gallery)) {
+      if (firstLoad) renderPhotos();
+      return;
+    }
+    gallery = result.rows;
+    refreshPhotoYears();
+    renderPhotos();
+  }
+  function pollGallery() {
+    if (location.hash !== "#photos" || galleryEditor.open || document.hidden || galleryPending) return galleryPending;
+    galleryPending = refreshGallery().catch(() => {
+      if (!galleryReady) get("photo-status").textContent = "공유 사진을 불러오지 못했습니다.";
+    }).finally(() => { galleryPending = null; });
+    return galleryPending;
+  }
+  for (const type of filters.slice(1)) get("gallery-type").add(new Option(type,type));
+  get("gallery-manage").onclick = async () => {
+    try {
+      if (galleryPending) await galleryPending;
+      await refreshGallery();
+      galleryPick.replaceChildren(new Option("새 사진 추가",""), ...gallery.map(row => new Option(row.title + " · " + row.date,row.id)));
+      showGalleryForm();
+      galleryEditor.showModal();
+    } catch(error) { get("photo-status").textContent = error.message; }
+  };
+  galleryPick.onchange = showGalleryForm;
+  get("gallery-close").onclick = () => galleryEditor.close();
+  let galleryBusy = false;
+  galleryEditor.addEventListener("cancel",event => { if (galleryBusy) event.preventDefault(); });
+  async function saveGallery(action) {
+    if (galleryBusy) return;
+    galleryBusy = true;
+    const {title,date,type,image} = Object.fromEntries(new FormData(galleryForm));
+    const row = gallery.find(entry => entry.id === galleryPick.value);
+    const controls = [...galleryForm.elements];
+    for (const control of controls) control.disabled = true;
+    galleryMessage.textContent = "처리 중입니다.";
+    try {
+      const encoded = action !== "delete" && image?.size ? await compressPhoto(image) : "";
+      await request({section:"gallery",action,title,date,type,image:encoded,id:row?.id,version:row?.version});
+      galleryEditor.close();
+      await refreshGallery();
+    } catch(error) {
+      (galleryEditor.open ? galleryMessage : get("photo-status")).textContent = error.message || "사진을 처리하지 못했습니다.";
+    } finally {
+      for (const control of controls) control.disabled = false;
+      galleryBusy = false;
+    }
+  }
+  galleryForm.onsubmit = event => { event.preventDefault(); saveGallery(galleryPick.value ? "update" : "create"); };
+  get("gallery-delete").onclick = () => { if (confirm("이 사진을 공유 목록에서 삭제할까요?")) saveGallery("delete"); };
+  addEventListener("hashchange",pollGallery);
+  document.addEventListener("visibilitychange",pollGallery);
+  setInterval(pollGallery,12000);
+  pollGallery();
   function edit(row) {
     edited = row;
     form.reset();

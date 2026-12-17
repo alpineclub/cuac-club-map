@@ -7,9 +7,9 @@
   <meta name="activity-store" content="https://script.google.com/macros/s/AKfycbyqSMp9HQkSIpcuOyOPpLAXRPoxaSVh01H0yLPjp1qlo0ITWG5gxu8zUPllTsKkfnRU9g/exec">
   <title>C.U.A.C. — 산악회 활동 기록</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=shared-editor">
+  <link rel="stylesheet" href="style.css?v=gallery-records">
   <script src="app.js?v=club-footer" defer></script>
-  <script src="activity.js?v=club-review" defer></script>
+  <script src="activity.js?v=gallery-records" defer></script>
   <script src="club-records.js?v=shared-editor" defer></script>
 </head>
 <body class="club-site">
@@ -55,7 +55,7 @@
       </div>
     </section>
     <section id="photos" class="wrap content-section club-section" aria-labelledby="photos-title" hidden>
-      <h2 id="photos-title">사진</h2>
+      <div class="activity-heading"><h2 id="photos-title">사진</h2><button class="club-button" id="gallery-manage" type="button">기록 관리</button></div>
       <div class="club-tools">
         <label class="club-filter">활동 유형 <select id="photo-filter"></select></label>
         <label class="club-filter">연도 <select id="photo-year"><option value="">전체</option></select></label>
@@ -123,6 +123,22 @@
     </div>
   </footer>
   <dialog id="detail" aria-labelledby="detail-title"><form method="dialog"><button class="close" aria-label="닫기">×</button></form><div id="detail-content"></div></dialog>
+  <dialog id="gallery-editor" aria-labelledby="gallery-editor-title">
+    <form id="gallery-form">
+      <h2 id="gallery-editor-title">사진 기록 관리</h2>
+      <label>기록 <select id="gallery-pick"><option value="">새 사진 추가</option></select></label>
+      <label>제목 <input name="title" required maxlength="100"></label>
+      <label>촬영 날짜 <input name="date" required type="date"></label>
+      <label>활동 유형 <select name="type" id="gallery-type"></select></label>
+      <label>사진 <input name="image" type="file" accept="image/*"></label>
+      <p id="gallery-message" role="status"></p>
+      <div class="activity-edit-actions">
+        <button class="club-button" type="button" id="gallery-delete" hidden>삭제</button>
+        <button class="club-button" type="button" id="gallery-close">닫기</button>
+        <button class="club-button" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="club-editor" aria-labelledby="club-editor-title">
     <form id="club-form">
       <h2 id="club-editor-title"></h2>

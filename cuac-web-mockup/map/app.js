@@ -31,7 +31,9 @@ function visitCount(record){
 }
 function updateVisitStats(copy,record){
   const count=visitCount(record);
-  copy.textContent="누적 방문 "+count+"회 · "+(record?.rating?record.rating+"/5점":"평점 미등록");
+  const {sum, votes} = ratingTotals(record);
+  copy.textContent="누적 방문 "+count+"회 · "+(votes?
+    (sum/votes).toLocaleString("ko-KR",{maximumFractionDigits:1})+"/5점 ("+votes+"건)":"평점 미등록");
 }
 function savePlaceRecord(id,changes){
   const previous=records[id];
@@ -660,12 +662,6 @@ function makePlace(place){
       gym.photoFile?"위키미디어 공용 원본과 라이선스 · 크기 조정":"원문에서 보기");
     copy.append(links);
   }
-  if(record?.note){
-    const note=document.createElement("p");
-    note.className="place-note";
-    note.textContent=record.note;
-    copy.append(note);
-  }
   const stats=document.createElement("small");
   stats.className="place-stats";
   updateVisitStats(stats,record);
@@ -714,7 +710,7 @@ function makePlace(place){
   memo.type="button";
   memo.textContent="기록";
   memo.setAttribute("aria-label",place.name+" 방문·평점·메모 기록");
-  memo.classList.toggle("has-note",Boolean(records[place.id]?.note));
+  memo.classList.toggle("has-note",Boolean(noteHistory(record).length));
   memo.onclick=()=>{
     if(expanded){
       const editor=row.querySelector(".place-editor");
@@ -726,12 +722,17 @@ function makePlace(place){
     notePlace=place;
     by("note-title").textContent=place.name+" 기록";
     fillRecordFields(by("note-form"),records[place.id]);
+    showNotes(by("dialog-notes"),records[place.id]);
     by("note-status").textContent="";
     by("note-dialog").showModal();
   };
   label.append(check,"방문");
   tools.append(label,memo);
   row.append(photo,copy,tools);
+  const notes=document.createElement("section");
+  notes.className="place-notes";
+  showNotes(notes,record);
+  row.append(notes);
   if(expanded){
     const editor=buildPlaceEditor(place);
     memo.setAttribute("aria-expanded","false");
@@ -742,17 +743,47 @@ function makePlace(place){
 }
 const recordMetrics='<div class="record-metrics">'+
   '<label>누적 방문 횟수<input name="visits" type="number" min="0" max="9999" step="1" required></label>'+
-  '<label>평점<select name="rating"><option value="">미등록</option>'+
+  '<label>평점<select name="rating"><option value="">이번엔 평가 안 함</option>'+
   [1,2,3,4,5].map(score=>'<option value="'+score+'">'+score+'점</option>').join("")+
   '</select></label></div>';
+function ratingTotals(record){
+  return record?.ratingCount > 0 ? {sum:record.ratingSum,votes:record.ratingCount} :
+    record?.rating ? {sum:Number(record.rating),votes:1} : {sum:0,votes:0};
+}
+function noteHistory(record){
+  return record?.notes ?? (record?.note ? [{text:record.note}] : []);
+}
+const noteDate=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",dateStyle:"short",timeStyle:"short"});
+function showNotes(container,record){
+  const heading=document.createElement("h3");
+  heading.textContent="메모";
+  const list=document.createElement("ul");
+  for(const entry of noteHistory(record)){
+    const item=document.createElement("li");
+    if(entry.at){
+      const time=document.createElement("time");
+      time.dateTime=entry.at;
+      time.textContent=noteDate.format(new Date(entry.at)).replace(/-/g,". ")+" ";
+      item.append(time);
+    }
+    item.append(entry.text);
+    list.append(item);
+  }
+  container.replaceChildren(heading,list);
+}
 function fillRecordFields(form,record){
   form.elements.visits.value=visitCount(record);
-  form.elements.rating.value=record?.rating??"";
-  form.elements.note.value=record?.note??"";
+  form.elements.rating.value="";
+  form.elements.note.value="";
 }
-function recordFields(form){
+function recordFields(form,record){
   const visits=form.elements.visits.valueAsNumber;
-  return {visits,visited:visits>0,rating:Number(form.elements.rating.value)||null,note:form.elements.note.value.trim()};
+  const rating=Number(form.elements.rating.value);
+  const note=form.elements.note.value.trim();
+  const {sum,votes}=ratingTotals(record);
+  const notes=noteHistory(record);
+  return {visits,visited:visits>0,ratingSum:sum+rating,ratingCount:votes+Number(rating>0),
+    notes:note ? [...notes,{text:note,at:new Date().toISOString()}] : notes};
 }
 function buildPlaceEditor(place){
   const form=document.createElement("form");
@@ -760,7 +791,7 @@ function buildPlaceEditor(place){
   form.className="place-editor";
   form.hidden=true;
   form.innerHTML=recordMetrics+'<label>사진<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>'+
-    '<label>기록<textarea name="note" rows="3" maxlength="1000"></textarea></label>'+
+    '<label>새 메모<textarea name="note" rows="3" maxlength="1000"></textarea></label>'+
     '<p class="record-status" role="status"></p><button type="submit">기록 저장</button>';
   fillRecordFields(form,records[place.id]);
   form.onsubmit=async event=>{
@@ -769,7 +800,7 @@ function buildPlaceEditor(place){
     button.disabled=true;
     try{
       const picture=await readRecordPhoto(form.elements.photo.files[0]);
-      if(!savePlaceRecord(place.id,{...recordFields(form),photo:picture||records[place.id]?.photo})){
+      if(!savePlaceRecord(place.id,{...recordFields(form,records[place.id]),photo:picture||records[place.id]?.photo})){
         status.textContent="저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.";
         return;
       }
@@ -820,9 +851,17 @@ function renderSelection(){
   }
   by("place-list").replaceChildren(...(expanded?list:list.slice(0,3)).map(makePlace));
 }
+let expansionMotion;
 by("more").onclick=()=>{
+  const panel=by("more").closest("aside");
+  const before=panel.getBoundingClientRect().height;
+  expansionMotion?.cancel();
   expanded=!expanded;
   renderSelection();
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const after=panel.getBoundingClientRect().height;
+  expansionMotion=panel.animate([{height:before+"px",overflow:"hidden"},{height:after+"px",overflow:"hidden"}],
+    {duration:260,easing:"ease-in-out"});
 };
 by("add-place").onsubmit=async event=>{
   event.preventDefault();
@@ -838,7 +877,8 @@ by("add-place").onsubmit=async event=>{
     if(mode!==currentMode||selected?.id!==cell) return;
     const id=crypto.randomUUID();
     additions.push({id,mode:currentMode,name,address,cell});
-    records[id]={visited:true,visits:1,note:fields.get("note").trim(),photo};
+    const note=fields.get("note").trim();
+    records[id]={visited:true,visits:1,notes:note?[{text:note,at:new Date().toISOString()}]:[],photo};
     if(!save()){
       additions.pop();
       delete records[id];
@@ -857,7 +897,7 @@ by("note-cancel").onclick=()=>by("note-dialog").close();
 by("note-input").closest("label").insertAdjacentHTML("beforebegin",recordMetrics);
 by("note-form").onsubmit=event=>{
   event.preventDefault();
-  if(!savePlaceRecord(notePlace.id,recordFields(event.currentTarget))){
+  if(!savePlaceRecord(notePlace.id,recordFields(event.currentTarget,records[notePlace.id]))){
     by("note-status").textContent="저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.";
     return;
   }
