@@ -339,8 +339,8 @@ body:has(#home:not([hidden])) .masthead{
 .club-filter input { width: min(100%, 17rem); }
 .club-check { display: flex; align-items: center; min-height: 42px; gap: 5px; }
 .club-button { min-width: 44px; cursor: pointer; }
-.club-section .activity-heading > button, #schedule-today { border: 1px solid #000; border-radius: 0; background-color: #fff; }
-.club-section .activity-heading > button:hover, #schedule-today:hover { background-color: #f0f0f0; }
+.club-section .activity-heading > button, #activity-more, #schedule-today { border: 1px solid #000; border-radius: 0; background-color: #fff; }
+.club-section .activity-heading > button:hover, #activity-more:hover, #schedule-today:hover { background-color: #f0f0f0; }
 .club-button:hover { background: #e8ede6; }
 .club-status { margin: 20px 0 0; padding: 18px 0; border-block: 1px solid var(--line); color: var(--muted); }
 .club-table { margin-top: 20px; width: 100%; border-collapse: collapse; text-align: left; }
