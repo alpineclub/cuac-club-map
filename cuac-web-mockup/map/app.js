@@ -412,15 +412,21 @@ function weatherGlyph(forecast){
 }
 function weatherBadge(cell,forecast,name){
   const compact=matchMedia("(max-width:720px)").matches;
-  const size=compact?16:15, width=(size*5.25)/fitScale, height=(size*1.5)/fitScale;
+  const boxSize=compact?16:15;
+  const width=(boxSize*5.25)/fitScale, height=(boxSize*1.5)/fitScale;
+  const textSize=(compact?12.8:12)/fitScale;
   const glyph=weatherGlyph(forecast);
   const group=element("g",{class:"weather-badge","data-weather-cell":cell.id,transform:`translate(${cell.x},${cell.y})`});
   const x=width/2,y=height/2,tip=7/fitScale;
   group.append(element("polygon",{points:`${-x},${-y} ${x-tip},${-y} ${x},0 ${x-tip},${y} ${-x},${y}`}));
-  const label=element("text",{y:0,"dominant-baseline":"central","font-size":size/fitScale,"text-anchor":"middle"});
-  label.append(element("tspan",{class:forecast.warning?"weather-alert":glyph==="☀︎"?"weather-glyph weather-sun":"weather-glyph"},glyph),
-    element("tspan",{},` ${name} │ `),element("tspan",{class:"weather-degrees"},forecast.temperature+"°"));
-  group.append(label);
+  const text={y:0,"dominant-baseline":"central","text-anchor":"middle","font-size":textSize};
+  const iconClass=forecast.warning?"weather-alert":glyph==="☀︎"?"weather-glyph weather-sun":"weather-glyph";
+  group.append(
+    element("text",{...text,x:-width*.34,"font-size":textSize*.9,class:iconClass},glyph),
+    element("text",{...text,x:-width*.11,class:"weather-name"},name),
+    element("line",{x1:width*.085,x2:width*.085,y1:-height*.19,y2:height*.19,class:"weather-divider"}),
+    element("text",{...text,x:width*.35,"text-anchor":"end",class:"weather-degrees"},forecast.temperature+"°")
+  );
   return group;
 }
 matchMedia("(max-width:720px)").addEventListener("change",()=>{if(mode==="weather")renderMap();});

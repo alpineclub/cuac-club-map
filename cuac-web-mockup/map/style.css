@@ -26,7 +26,10 @@ body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png
 .cloud-key{color:#405367}
 .weather-badge polygon{fill:#fff;stroke:#20252c;stroke-width:1.2;vector-effect:non-scaling-stroke}
 .weather-badge{pointer-events:auto;cursor:pointer}
-.weather-badge text{fill:#18212b;font-weight:700}
+.weather-badge text{fill:#18212b}
+.weather-name{font-weight:550}
+.weather-degrees{font-weight:700;font-variant-numeric:tabular-nums}
+.weather-divider{stroke:#9ba7b4;stroke-width:1;vector-effect:non-scaling-stroke}
 .weather-glyph{fill:#52667d;font-family:"Segoe UI Symbol",sans-serif}
 .weather-sun{fill:#9e5300}
 .weather-alert{fill:#a12236;font-weight:800}
@@ -45,9 +48,9 @@ body[data-map-mode=climbing]{--mountain-photo:url("backgrounds/climbing-user.png
 #weather-panel #weather-periods button:hover{background:#f0f5ff}
 #weather-panel #weather-periods [aria-pressed=true]{border-bottom-color:#1957cf;background:#fff}
 #weather-result{display:block;background:#1957cf;color:white;padding:15px;overflow-wrap:anywhere}
-.weather-reading{display:flex;align-items:center;justify-content:space-between;line-height:1;margin-bottom:8px}
-.weather-reading strong{font-size:clamp(44px,6vw,76px);letter-spacing:-.07em}
-.weather-reading-icon{font:clamp(34px,5vw,57px)/1 "Segoe UI Symbol",sans-serif}
+.weather-reading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:clamp(44px,6vw,76px);line-height:1;margin-bottom:8px}
+.weather-reading strong{font-size:clamp(36px,5vw,62px);letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.weather-reading-icon{font:clamp(27px,4vw,44px)/1 "Segoe UI Symbol",sans-serif}
 .weather-reading-place{font-size:20px}
 #weather-result small{display:block;margin-top:4px;color:#fff;font-size:13px}
 @media(max-width:720px){
