@@ -848,6 +848,7 @@ by("add-place").onsubmit=async event=>{
     form.reset();
     renderMap();
     renderSelection();
+    renderDirectory();
   }catch{
     status.textContent="사진을 읽을 수 없습니다. JPG, PNG 또는 WebP 파일을 선택하세요.";
   }finally{button.disabled=false;}
@@ -878,7 +879,6 @@ function switchMode(next){
   }
   selected=null;
   by("official-count").hidden=mode!=="peaks";
-  by("peak-directory").hidden=mode!=="peaks";
   by("official-count").textContent="총 "+namedPeaks.length+"곳 · 산림청 선정 "+forestPeaks.length+"곳 · 지역 산행 자료 "+regionalPeaks.length+"곳";
   for(const button of document.querySelectorAll("[data-mode]")) button.setAttribute("aria-pressed",String(next===button.dataset.mode));
   by("weather-key").hidden=true;
@@ -888,27 +888,39 @@ function switchMode(next){
   resetCamera();
   renderMap();
   renderSelection();
+  by("peak-directory").open=false;
+  renderDirectory();
   if(mode==="weather"){
     updateWeatherDisplay();
     loadWeather();
   }
 }
 const namedPeaks=examples.filter(place=>place.mode==="peaks").sort((a,b)=>a.name.localeCompare(b.name,"ko"));
-by("peak-total").textContent=namedPeaks.length+"곳";
-by("peak-links").replaceChildren(...namedPeaks.map(place=>{
-  const item=document.createElement("li"),button=document.createElement("button");
-  button.type="button";
-  button.textContent=place.name;
-  button.onclick=()=>{
-    const cell=mappedPlaces.get(place);
-    if(!cell) return;
-    select(cell.id);
-    expanded=true;
-    renderSelection();
-    by("place-list").scrollIntoView({block:"nearest"});
-  };
-  item.append(button);
-  return item;
-}));
+const directoryTitles={peaks:"명산 전체 목록",gwangju:"광주 산악",climbing:"광주 클라이밍장"};
+function renderDirectory(){
+  const name=directoryTitles[mode];
+  by("peak-directory").hidden=!name;
+  if(!name) return;
+  const entries=[...placeCells(eligible())].flatMap(([id,places])=>places
+    .filter(place=>mode!=="peaks"||place.officialPeak)
+    .map(place=>({id,place})));
+  entries.sort((a,b)=>a.place.name.localeCompare(b.place.name,"ko"));
+  by("directory-title").textContent=name;
+  by("peak-total").textContent=entries.length+"곳";
+  by("peak-links").replaceChildren(...entries.map(({id,place})=>{
+    const item=document.createElement("li"),button=document.createElement("button");
+    button.type="button";
+    button.textContent=place.name;
+    button.onclick=()=>{
+      select(id);
+      expanded=true;
+      renderSelection();
+      const row=[...by("place-list").children].find(card=>card.querySelector("strong")?.textContent===place.name);
+      (row??by("place-list")).scrollIntoView({block:"nearest"});
+    };
+    item.append(button);
+    return item;
+  }));
+}
 for(const button of document.querySelectorAll("[data-mode]")) button.onclick=()=>switchMode(button.dataset.mode);
 switchMode("peaks");
