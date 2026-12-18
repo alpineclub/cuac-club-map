@@ -1,0 +1,13 @@
+| 예약(한국시간) | 실제 시작 | 게시 완료 | 상태 |
+|---|---|---|---|
+| 05:45 | 2026. 12. 18. 8시 54분 50초 (190분 차이) | 2026. 12. 18. 8시 55분 25초 | [success](https://github.com/socialenc/cuac-club-map/actions/runs/50187487395) |
+| 06:00 | 2026. 12. 18. 8시 58분 47초 (179분 차이) | 2026. 12. 18. 8시 59분 22초 | [success](https://github.com/socialenc/cuac-club-map/actions/runs/50188063116) |
+| 06:15 | 2026. 12. 18. 9시 35분 43초 (201분 차이) | 2026. 12. 18. 9시 37분 2초 | [success](https://github.com/socialenc/cuac-club-map/actions/runs/50193740510) |
+
+공개 데이터 수집 시각: 2026. 12. 18. 8시 54분 57초
+
+공개 주소에서 확인한 시각: 2026. 12. 18. 9시 38분 24초
+
+오늘 예보 42개 지점 확인.
+
+공개 지도: https://socialenc.github.io/cuac-club-map/map/
