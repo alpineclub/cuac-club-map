@@ -138,16 +138,7 @@
 
   const endpoint = document.querySelector('meta[name="activity-store"]').content;
   async function request(payload) {
-    const url = new URL(endpoint);
-    url.searchParams.set("view", "club");
-    url.searchParams.set("v", Date.now());
-    const options = {signal: AbortSignal.timeout(20000)};
-    if (payload) Object.assign(options, {method:"POST", body:JSON.stringify(payload)});
-    const response = await fetch(url, options);
-    if (!response.ok) throw Error("공유 저장소에 연결하지 못했습니다.");
-    const data = await response.json();
-    if (data.error) throw Error(data.error);
-    return data;
+    return window.clubRequest(endpoint, payload, "club");
   }
 
   const editor = get("club-editor");

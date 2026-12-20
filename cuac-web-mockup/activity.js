@@ -143,16 +143,7 @@
   }
   async function request(body, view) {
     if (!endpoint) throw Error("공유 저장소 연결이 필요합니다.");
-    const url = new URL(endpoint);
-    if (view) url.searchParams.set("view", view);
-    const settings = {signal: AbortSignal.timeout(20000)};
-    if (body) Object.assign(settings, {method:"POST", body:JSON.stringify(body)});
-    else url.searchParams.set("v", Date.now());
-    const response = await fetch(url, settings);
-    if (!response.ok) throw Error("저장소에 연결할 수 없습니다.");
-    const data = await response.json();
-    if (data.error) throw Error(data.error);
-    return data;
+    return window.clubRequest(endpoint, body, view);
   }
   async function load() {
     rows = (await request()).rows;

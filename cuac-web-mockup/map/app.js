@@ -24,16 +24,7 @@ const pendingSubmissions=new Map();
 const feedbackEndpoint=document.querySelector('meta[name="activity-store"]').content;
 
 async function feedbackRequest(ids,payload){
-  const url=new URL(feedbackEndpoint);
-  url.searchParams.set("view","map-feedback");
-  url.searchParams.set("ids",ids.join(","));
-  url.searchParams.set("v",Date.now());
-  const options={signal:AbortSignal.timeout(15000)};
-  if(payload) Object.assign(options,{method:"POST",body:JSON.stringify(payload)});
-  const response=await fetch(url,options);
-  if(!response.ok) throw Error("공유 저장소에 연결하지 못했습니다.");
-  const data=await response.json();
-  if(data.error) throw Error(data.error);
+  const data=await window.clubRequest(feedbackEndpoint,payload,"map-feedback",ids.join(","));
   if(!data.feedback || !ids.every(id=>Object.hasOwn(data.feedback,id))) throw Error("공유 기록을 확인하지 못했습니다.");
   return data.feedback;
 }
