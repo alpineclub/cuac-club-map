@@ -3,7 +3,8 @@ import { setTimeout as wait } from "node:timers/promises";
 
 const repo = process.env.GITHUB_REPOSITORY;
 const workflow = "/repos/" + repo + "/actions/workflows/publish.yml";
-const base = "https://socialenc.github.io/cuac-club-map/";
+const [owner, repository] = repo.split("/");
+const base = `https://${owner}.github.io/${repository}/`;
 const timezone = "Asia/Seoul";
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format();
 const local = value => value ? new Date(value).toLocaleString("ko-KR", { timeZone: timezone, hour12: false }) : "—";
