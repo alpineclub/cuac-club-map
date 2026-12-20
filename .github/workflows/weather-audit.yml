@@ -20,7 +20,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: node .github/weather-audit.mjs
         env:
           WEATHER_REPORT: ${{ runner.temp }}/weather-report.txt
