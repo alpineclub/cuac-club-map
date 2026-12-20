@@ -1,0 +1,76 @@
+/* Phone/tablet layout; desktop composition is retained above 980px. */
+html { -webkit-text-size-adjust:100%; }
+img,video { max-width:100%; }
+dialog { max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; }
+dialog :is(form,label,.record-metrics) { min-width:0; }
+dialog input[type=file] { max-width:100%; }
+.undo-bar { overflow-wrap:anywhere; }
+@media(max-width:980px) {
+  :root { --header-height:112px; }
+  .masthead .masthead-inner {
+    width:calc(100% - 32px); height:auto; min-height:112px;
+    display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:58px 48px;
+    align-content:center; gap:0;
+  }
+  .masthead .identity { transform:none; justify-self:start; gap:9px; }
+  .masthead .identity-mark { width:40px; height:40px; }
+  .masthead .identity strong { font-size:22px; }
+  .masthead .identity small { font-size:11px; }
+  .masthead nav {
+    display:grid; grid-template-columns:1.25fr .8fr 1.15fr 1.15fr .8fr;
+    width:100%; gap:2px; justify-self:stretch;
+  }
+  .masthead nav a {
+    display:flex; align-items:center; justify-content:center;
+    min-width:0; min-height:44px; padding:4px 2px;
+    font-size:clamp(14px,1.85vw,18px); line-height:1.4;
+  }
+  .masthead nav a::before { inset-inline:0; height:2em; }
+  .club-site:has(.club-section:not([hidden])) > main::before { height:134px; }
+  #home .hero-inner { width:calc(100% - 40px); padding-top:var(--header-height); }
+  #home .hero-copy { padding:32px 0 52px; max-width:100%; }
+  #home h1 { font-size:clamp(36px,7.2vw,58px); }
+  #home .club-name { font-size:clamp(12px,2.7vw,17px); letter-spacing:.04em; }
+  .hero-location { right:0; max-width:100%; font-size:12px; }
+  .club-tools { align-items:stretch; }
+  .club-filter { min-width:0; max-width:100%; }
+  .club-filter input { max-width:100%; }
+  input:not([type=checkbox]),select,textarea { font-size:16px; }
+  dialog { width:min(520px,calc(100% - 24px)); padding:16px; }
+  dialog :is(button,.club-button),.activity-edit-actions button { min-height:44px; }
+  .activity-edit-actions,.actions { flex-wrap:wrap; gap:8px; }
+  #club-footer .footer-contact { overflow-wrap:anywhere; }
+  .undo-bar { width:calc(100% - 24px); max-width:520px; bottom:calc(12px + env(safe-area-inset-bottom)); padding:12px; }
+  .undo-bar button { min-height:44px; }
+  body[data-map-mode] .map-main { padding-top:24px; }
+  #map-view { grid-template-columns:minmax(0,1fr); gap:16px; }
+  #map-view .mode-list { position:static; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; overflow:visible; padding:8px; background:#fff; }
+  #map-view .mode-list button { min-width:0; width:100%; min-height:44px; padding:6px; font-size:14px; white-space:normal; }
+  #map { height:auto; aspect-ratio:700/540; touch-action:pan-y; }
+  .zoom { translate:0 0; }
+  .zoom button { width:44px; height:44px; }
+  .map-controls { padding:10px; }
+  #map-view aside { min-width:0; padding:14px; }
+  #weather-periods button,#peak-links button { min-height:44px; }
+  #weather-panel #weather-periods { display:flex; width:100%; }
+  .place-editor input,.record-metrics input,.record-metrics select { min-width:0; }
+  .map-footer { overflow-wrap:anywhere; }
+}
+@media(max-width:540px) {
+  .map-main { width:calc(100% - 24px); }
+  #map-view .mode-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #map-view .place { grid-template-columns:54px minmax(0,1fr); gap:8px; }
+  #map-view .place-tools { grid-column:2; justify-content:flex-end; }
+  #map-view .place-notes { grid-column:1/-1; }
+  #map-view .place .address { font-size:14px; }
+  .record-metrics { grid-template-columns:minmax(0,1fr); }
+  #gallery-form input[type=file] { width:100%; }
+  #club-footer .footer-inner { padding-inline:4px; }
+}
+@media(max-height:500px) and (max-width:980px) {
+  dialog { max-height:calc(100dvh - 16px); margin:8px auto; }
+  #home .hero-copy { padding-block:24px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+}
