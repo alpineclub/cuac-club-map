@@ -107,7 +107,7 @@ let mode="peaks", selected=null, scale=1, offset={x:0,y:0}, notePlace=null;
 let expanded=false;
 let fitScale=1, fitCenter={x:350,y:270};
 const pointers=new Map();
-let moved=false;
+let moved=false, tapTarget=null, gestureStart=null, cameraFrame=0;
 const radius=10;
 const spacing=Math.sqrt(3)*radius;
 function project(lon,lat){return {x:65+(lon-124.97)*205,y:442-(lat-33.83)*264};}
@@ -525,7 +525,8 @@ function select(id){
   renderSelection();
 }
 svg.addEventListener("click",event=>{
-  const id=event.target.dataset.cell??event.target.closest("[data-weather-cell]")?.dataset.weatherCell;
+  const id=event.target.dataset.cell??event.target.closest("[data-weather-cell]")?.dataset.weatherCell??tapTarget;
+  tapTarget=null;
   if(!moved&&id) select(id);
 });
 svg.addEventListener("keydown",e=>{
@@ -554,37 +555,42 @@ svg.addEventListener("wheel",event=>{
   event.preventDefault();
   zoom(scale*Math.exp(-event.deltaY*.0015),point(event));
 },{passive:false});
+function paintGesture(){
+  if(!cameraFrame) cameraFrame=requestAnimationFrame(()=>{cameraFrame=0;updateTransform();});
+}
 svg.addEventListener("pointerdown",event=>{
-  if(event.button!==0) return;
-  if(pointers.size===0) moved=false;
+  if(event.button!==0 || pointers.size>=2) return;
+  if(pointers.size===0){
+    moved=false;
+    gestureStart={x:event.clientX,y:event.clientY};
+    tapTarget=event.target.dataset.cell??event.target.closest("[data-weather-cell]")?.dataset.weatherCell??null;
+  }else{moved=true;tapTarget=null;}
   pointers.set(event.pointerId,point(event));
+  try{svg.setPointerCapture(event.pointerId);}catch(error){/* Capture may be unavailable on a cancelled pointer. */}
 });
 svg.addEventListener("pointermove",event=>{
   if(!pointers.has(event.pointerId)) return;
   const before=[...pointers.values()];
-  if(event.pointerType==="touch"&&before.length<2) return;
-  const previous=pointers.get(event.pointerId), next=point(event);
-  const delta={x:next.x-previous.x,y:next.y-previous.y};
-  if(!moved&&before.length===1&&Math.hypot(delta.x,delta.y)<4) return;
+  if(!moved && before.length===1 && Math.hypot(event.clientX-gestureStart.x,event.clientY-gestureStart.y)<4) return;
   moved=true;
   svg.classList.add("dragging");
-  if(!svg.hasPointerCapture(event.pointerId)) svg.setPointerCapture(event.pointerId);
-  pointers.set(event.pointerId,next);
-  if(before.length>=2){
-    const after=[...pointers.values()];
-    const span=p=>Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-    if(span(before)>0) zoom(scale*span(after)/span(before),{x:(after[0].x+after[1].x)/2,y:(after[0].y+after[1].y)/2});
-  }else{
-    offset={x:offset.x+delta.x,y:offset.y+delta.y};
-    updateTransform();
-  }
+  pointers.set(event.pointerId,point(event));
+  const camera=cuacGestureCamera({scale,offset},before,[...pointers.values()]);
+  scale=camera.scale;offset=camera.offset;
+  paintGesture();
 });
-for(const event of ["pointerup","pointercancel","lostpointercapture"]){
-  svg.addEventListener(event,e=>{
-    pointers.delete(e.pointerId);
-    if(!pointers.size) svg.classList.remove("dragging");
-  });
+function endGesture(event){
+  if(!pointers.has(event.pointerId)) return;
+  pointers.delete(event.pointerId);
+  if(event.type!=="pointerup"){moved=true;tapTarget=null;}
+  if(!pointers.size){
+    svg.classList.remove("dragging");gestureStart=null;
+    if(cameraFrame){cancelAnimationFrame(cameraFrame);cameraFrame=0;updateTransform();}
+  }
 }
+for(const event of ["pointerup","pointercancel","lostpointercapture"]) svg.addEventListener(event,endGesture);
+window.addEventListener("pointerup",endGesture);
+window.addEventListener("blur",()=>{pointers.clear();tapTarget=null;gestureStart=null;svg.classList.remove("dragging");});
 by("zoom-out").onclick=()=>zoom(scale/1.25);
 by("zoom-in").onclick=()=>zoom(scale*1.25);
 

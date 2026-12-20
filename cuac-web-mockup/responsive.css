@@ -46,7 +46,7 @@ dialog input[type=file] { max-width:100%; }
   #map-view { grid-template-columns:minmax(0,1fr); gap:16px; }
   #map-view .mode-list { position:static; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; overflow:visible; padding:8px; background:#fff; }
   #map-view .mode-list button { min-width:0; width:100%; min-height:44px; padding:6px; font-size:14px; white-space:normal; }
-  #map { height:auto; aspect-ratio:700/540; touch-action:pan-y; }
+  #map { height:auto; aspect-ratio:700/540; touch-action:none; }
   .zoom { translate:0 0; }
   .zoom button { width:44px; height:44px; }
   .map-controls { padding:10px; }

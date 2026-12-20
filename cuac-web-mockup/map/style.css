@@ -131,7 +131,7 @@ dialog::backdrop{background:#18352dcc}
 .map-footer a{display:inline-block;margin-left:6px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:720px){
   #map-view{grid-template-columns:minmax(0,1fr)}
-  #map{height:auto;aspect-ratio:700 / 540;touch-action:pan-y}
+  #map{height:auto;aspect-ratio:700 / 540;touch-action:none}
   .mode-list{position:static;display:flex;gap:5px;overflow-x:auto;padding:7px;background:#fff;border-bottom:1px solid var(--line)}
   .mode-list button{flex:1 0 auto;min-width:0;min-height:44px;padding-inline:7px;white-space:nowrap}
   #weather-periods{position:relative;top:auto;left:auto;width:max-content;margin:7px 0 0 7px}
