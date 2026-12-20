@@ -769,6 +769,7 @@ function makePlace(place){
     notePlace=place;
     by("note-title").textContent=place.name+" 기록";
     fillRecordFields(by("note-form"),records[place.id]);
+    describeStorage(by("note-form"),place);
     showNotes(by("dialog-notes"),records[place.id],place.id);
     by("note-status").textContent="";
     by("note-dialog").showModal();
@@ -870,6 +871,7 @@ function buildPlaceEditor(place){
     '<label>새 메모<textarea name="note" rows="3" maxlength="1000"></textarea></label>'+
     '<p class="record-status" role="status"></p><button type="submit">기록 저장</button>';
   fillRecordFields(form,records[place.id]);
+  describeStorage(form,place);
   form.onsubmit=async event=>{
     event.preventDefault();
     const button=form.querySelector("button"),status=form.querySelector(".record-status");
@@ -1046,3 +1048,9 @@ function renderDirectory(){
 }
 for(const button of document.querySelectorAll("[data-mode]")) button.onclick=()=>switchMode(button.dataset.mode);
 switchMode("peaks");
+
+function describeStorage(form,place){
+ const scope=form.querySelector('.storage-scope');
+ scope.textContent=sharedPlaceIds.has(place.id)?'이 기기에만 저장: 방문 횟수·사진. 모두에게 공개: 평점·새 메모.':'직접 추가한 장소의 방문·사진·평점·메모는 모두 이 기기에만 저장됩니다.';
+ if(!form.querySelector('.visit-increment')){const button=document.createElement('button');button.type='button';button.className='visit-increment';button.textContent='방문 +1';button.onclick=()=>{form.elements.visits.value=Math.min(9999,(Number(form.elements.visits.value)||0)+1);};form.elements.visits.after(button);}
+}

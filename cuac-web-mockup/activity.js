@@ -11,7 +11,8 @@
   const galleryForm = get("gallery-form");
   const galleryPick = get("gallery-pick");
   const galleryMessage = get("gallery-message");
-  const photoSource = row => /^https:\/\//.test(row.photo) || /^data:image\/jpeg;base64,/.test(row.photo);
+  const imageCache = new Map();
+  const photoSource = row => /^cuac-photo:[a-f0-9-]{36}$/.test(row.photo) || /^https:\/\//.test(row.photo) || /^data:image\/jpeg;base64,/.test(row.photo);
   let photoStatus = "loading";
   let rows = [], filter = "전체", managing = false, edited = null, busy = false;
 
@@ -25,7 +26,11 @@
     const image = node("span", "visual activity-image");
     if (photoSource(row)) {
       const img = node("img");
-      img.src = row.photo;
+      if(row.photo.startsWith('cuac-photo:')) {
+        const key=row.id+':'+row.version;
+        if(!imageCache.has(key)) imageCache.set(key,window.clubRequest(endpoint,null,'gallery-photo',row.id).then(data=>'data:image/jpeg;base64,'+data.image).catch(error=>{imageCache.delete(key);throw error;}));
+        imageCache.get(key).then(src=>{img.src=src;}).catch(()=>{img.dispatchEvent(new Event('error'));});
+      } else img.src = row.photo;
       img.alt = "";
       img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
@@ -167,7 +172,7 @@
     try {
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("2d");
-      for (const side of [960,720,540,400,280]) {
+      for (const side of [1600,1280,960,720]) {
         const ratio = Math.min(1,side / Math.max(bitmap.width,bitmap.height));
         canvas.width = Math.max(1,Math.round(bitmap.width * ratio));
         canvas.height = Math.max(1,Math.round(bitmap.height * ratio));
@@ -176,7 +181,7 @@
         context.drawImage(bitmap,0,0,canvas.width,canvas.height);
         for (const quality of [.78,.6,.42]) {
           const image = canvas.toDataURL("image/jpeg",quality).split(",")[1];
-          if (image && image.length <= 48000) return image;
+          if (image && image.length <= 1000000) return image;
         }
       }
       throw Error("사진을 올릴 크기로 줄이지 못했습니다.");

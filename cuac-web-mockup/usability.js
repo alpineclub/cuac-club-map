@@ -1,5 +1,21 @@
 
 (() => {
+  const endpoint=document.querySelector('meta[name="activity-store"]').content;
+  for(const editor of document.querySelectorAll('#activity-editor,#club-editor,#gallery-editor')) {
+    const open=document.createElement('button');open.type='button';open.className='club-button';open.textContent='삭제된 기록 복구';
+    open.onclick=async()=>{
+      const dialog=document.createElement('dialog');dialog.setAttribute('aria-label','삭제된 기록 복구');
+      const title=document.createElement('h2');title.textContent='삭제된 기록';
+      const close=document.createElement('button');close.type='button';close.textContent='닫기';close.onclick=()=>{dialog.close();dialog.remove();};
+      dialog.append(title,close);document.body.append(dialog);dialog.showModal();
+      try {
+        const data=await window.clubRequest(endpoint,null,'trash');
+        if(!data.rows.length)dialog.append('삭제된 기록이 없습니다.');
+        for(const row of data.rows){const line=document.createElement('p');line.textContent=[row.title,row.date].filter(Boolean).join(' · ');const restore=document.createElement('button');restore.type='button';restore.textContent='복구';restore.onclick=async()=>{restore.disabled=true;try{await window.clubRequest(endpoint,{action:'restore',section:row.section,id:row.id,version:row.version});line.textContent='복구했습니다. 목록을 닫으면 잠시 후 반영됩니다.';}catch(error){line.append(error.message);restore.disabled=false;}};line.append(restore);dialog.append(line);}
+      } catch(error){dialog.append(error.message);}
+    };
+    editor.append(open);
+  }
   window.clubUndo = (undo) => {
     const bar=document.createElement('div'); bar.className='undo-bar'; bar.setAttribute('role','status');
     bar.append('삭제했습니다. ');

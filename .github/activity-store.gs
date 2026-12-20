@@ -1,9 +1,11 @@
 function readClub_(event) {
   const store = PropertiesService.getScriptProperties();
+  if (event?.parameter?.view === 'trash') return trashRead_(store);
   if (event?.parameter?.view === 'map-feedback') {
     try { return mapFeedbackRead(store,event.parameter.ids); }
     catch (error) { return reply({error:error.message}); }
   }
+  if (event?.parameter?.view === 'gallery-photo') return galleryPhoto_(store,event.parameter.ids);
   if (event?.parameter?.view === 'gallery') return galleryRead(store);
   if (event?.parameter?.view === 'club') return reply(clubRecords(store));
   const rows = Object.entries(store.getProperties())
@@ -80,4 +82,14 @@ function restoreRecord_(q) {
     return reply({ok:true,records:clubRecords(store)});
   } catch(error) {return reply({error:error.message});}
   finally {if(lock.hasLock()) lock.releaseLock();}
+}
+
+function trashRead_(store) {
+  const rows=[];
+  for(const [key,value] of Object.entries(store.getProperties())) {
+    if(!/^(activity:[^:]+|gallery:[^:]+|club:(schedule|equipment|school):[^:]+)$/.test(key)) continue;
+    const row=JSON.parse(value);if(!row.deleted)continue;
+    rows.push({id:row.id,title:row.title,date:row.date,version:row.version,section:key.startsWith('club:')?key.split(':')[1]:key.startsWith('gallery:')?'gallery':undefined});
+  }
+  return reply({rows});
 }
