@@ -415,11 +415,7 @@ body:has(#home:not([hidden])) .masthead{
 #gallery-delete { margin-right: auto; color: #872533; }
 
 /* Photo headers for the five club pages. */
-.club-site:has(#activities:not([hidden])) { --club-cover: url("map/backgrounds/mudeungsan.webp"); --club-cover-y: 37%; --club-cover-y-mobile: 28%; }
-.club-site:has(#schedule:not([hidden])) { --club-cover: url("map/backgrounds/deogyusan.webp"); --club-cover-y: 64%; --club-cover-y-mobile: 62%; }
-.club-site:has(#equipment:not([hidden])) { --club-cover: url("map/backgrounds/jirisan.webp"); --club-cover-y: 63%; --club-cover-y-mobile: 60%; }
-.club-site:has(#school:not([hidden])) { --club-cover: url("map/backgrounds/wolchulsan.webp"); --club-cover-y: 7%; --club-cover-y-mobile: 12%; }
-.club-site:has(#photos:not([hidden])) { --club-cover: url("seoraksan-tom-hill.jpg"); --club-cover-y: 30%; --club-cover-y-mobile: 22%; }
+.club-site:has(.club-section:not([hidden])) { --club-cover: url("map/backgrounds/deogyusan.webp"); --club-cover-y: 64%; --club-cover-y-mobile: 62%; }
 .club-site:has(.club-section:not([hidden])) .masthead {
   position: absolute;
   inset: 0 0 auto;
