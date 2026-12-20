@@ -17,7 +17,6 @@ function doPost(event) {
   const lock = LockService.getScriptLock();
   try {
     const request = JSON.parse(event.postData.contents);
-    if (!clubAuthorized_(request.auth)) return reply({error:"접근 권한이 없습니다."});
     if (request.action === "read") return readClub_({parameter:{view:request.view,ids:request.ids}});
     if (request.section === 'map-feedback') return mapFeedbackWrite(request);
     if (request.section === 'gallery') return galleryWrite(request);
@@ -58,10 +57,4 @@ function reply(body) {
   return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function doGet() { return reply({error:"접근 권한이 없습니다."}); }
-function clubAuthorized_(value) {
-  if (typeof value !== "string" || value.length > 128) return false;
-  const expected = PropertiesService.getScriptProperties().getProperty("CLUB_ACCESS_HASH");
-  const actual = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value));
-  return !!expected && actual === expected;
-}
+function doGet(event) { return readClub_(event); }
