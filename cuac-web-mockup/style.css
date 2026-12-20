@@ -346,16 +346,16 @@ body:has(#home:not([hidden])) .masthead{
 
 .club-site:has(#club-footer:not([hidden])) { display: flex; flex-direction: column; min-height: 100svh; background: #fff; }
 .club-site:has(#club-footer:not([hidden])) > main { flex: 1 0 auto; }
-#club-footer .footer-inner { min-height: 68.4px; justify-content: center; gap: clamp(16px, 3vw, 40px); }
+#club-footer .footer-inner { min-height: 68.4px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(12px, 3vw, 40px); }
 #club-footer .footer-inner > strong { font-size: 21.6px; }
-#club-footer .footer-contact { display: grid; gap: 2px; text-align: left; font-style: normal; font-size: 14px; line-height: 1.5; }
+#club-footer .footer-contact { display: grid; gap: 2px; text-align: right; font-style: normal; font-size: 14px; line-height: 1.5; }
 #club-footer .footer-contact a { text-underline-offset: 3px; }
 @media (max-width: 760px) {
   #club-footer .footer-inner { padding-block: 10px; }
 }
 @media (max-width: 650px) {
-  #club-footer .footer-inner { flex-direction: column; align-items: center; gap: 4px; }
-  #club-footer .footer-contact { text-align: center; font-size: 13px; }
+  #club-footer .footer-inner { gap: 12px; }
+  #club-footer .footer-contact { font-size: 13px; min-width: 0; }
 }
 
 .schedule-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 28px; margin-top: 16px; }
