@@ -874,7 +874,8 @@ function buildPlaceEditor(place){
   describeStorage(form,place);
   form.onsubmit=async event=>{
     event.preventDefault();
-    const button=form.querySelector("button"),status=form.querySelector(".record-status");
+    const button=form.querySelector('button[type="submit"]'),status=form.querySelector(".record-status");
+    if(button.disabled)return;
     button.disabled=true;
     try{
       const picture=await readRecordPhoto(form.elements.photo.files[0]);
