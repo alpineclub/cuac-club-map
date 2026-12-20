@@ -1,5 +1,8 @@
 
 (() => {
+  const clearErrors=form=>{for(const input of form.querySelectorAll('[aria-invalid]'))input.removeAttribute('aria-invalid');for(const error of form.querySelectorAll('.field-error'))error.textContent='';};
+  document.addEventListener('reset',e=>clearErrors(e.target));
+  for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('toggle',()=>{if(dialog.open)for(const form of dialog.querySelectorAll('form'))clearErrors(form);});
   const endpoint=document.querySelector('meta[name="activity-store"]').content;
   for(const editor of document.querySelectorAll('#activity-editor,#club-editor,#gallery-editor')) {
     const open=document.createElement('button');open.type='button';open.className='club-button';open.textContent='삭제된 기록 복구';
