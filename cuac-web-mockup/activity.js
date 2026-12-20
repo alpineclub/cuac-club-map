@@ -304,6 +304,17 @@
     event.preventDefault();
     save(edited ? "update" : "create");
   };
+  let refreshPending = false;
+  async function refreshActivities() {
+    if (refreshPending || busy || editor.open || detail.open || document.hidden || location.hash !== "#activities") return;
+    refreshPending = true;
+    try { await load(); }
+    catch (error) { get("activity-status").textContent = error.message; }
+    finally { refreshPending = false; }
+  }
+  addEventListener("hashchange", refreshActivities);
+  addEventListener("focus", refreshActivities);
+  setInterval(refreshActivities, 12000);
   render();
   load().catch(error => {
     photoStatus = "error";
