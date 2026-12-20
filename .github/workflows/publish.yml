@@ -1,5 +1,5 @@
 name: Publish club site and weather
-run-name: ${{ github.event_name == 'schedule' && format('Weather schedule {0} UTC', github.event.schedule) || format('Weather publication ({0})', github.event_name) }}
+run-name: ${{ github.event_name == 'schedule' && format('Weather schedule {0} UTC', github.event.schedule) || (inputs.slot && format('Cloud weather {0} KST', inputs.slot) || format('Weather publication ({0})', github.event_name)) }}
 
 on:
   push:
@@ -9,6 +9,11 @@ on:
     - cron: '0 21 * * *'
     - cron: '15 21 * * *'
   workflow_dispatch:
+    inputs:
+      slot:
+        description: Cloud schedule slot in Korean time
+        required: false
+        type: string
 
 concurrency:
   group: club-site-publication
