@@ -25,6 +25,10 @@
     bar.append(button,close);document.body.append(bar);
   };
   const addEmptyActions=()=>{
+    for(const input of document.querySelectorAll('input[required],select[required],textarea[required]')) {
+      const label=input.closest('label');if(!label||label.dataset.requiredMarked)continue;
+      label.dataset.requiredMarked='true';if(!label.textContent.includes('필수')){const small=document.createElement('small');small.textContent=' (필수)';input.before(small);}
+    }
     const targets=[['activity-feature','활동 추가','activity-add'],['photo-status','사진 올리기','gallery-manage'],...['schedule','equipment','school'].map(x=>[x+'-status',({schedule:'일정 추가',equipment:'장비 추가',school:'교육 추가'})[x],x])];
     for(const [id,label,target] of targets){const box=document.getElementById(id);if(!box)continue;
       const missing=box.textContent.includes('없습니다'); let button=document.querySelector('[data-empty-for="'+id+'"]');
