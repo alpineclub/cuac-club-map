@@ -92,6 +92,7 @@
       for (const [index, value] of rowValues(section, row, columns).entries()) {
         const cell = document.createElement("td");
         cell.textContent = value ?? "—";
+        cell.dataset.label = get(section+"-table").querySelectorAll("th")[index]?.textContent || "";
         if (section === "school" && index === 3) {
           const details = document.createElement("details");
           const summary = document.createElement("summary");
@@ -177,7 +178,7 @@
       }
       input.required = Boolean(required);
       if (edited) input.value = edited[name] ?? "";
-      wrapper.append(label,input);
+      wrapper.append(label+(required ? " (필수)" : ""),input);
       fields.append(wrapper);
     }
   }
@@ -238,6 +239,7 @@
       if (!result.ok) throw Error("공유 저장 여부를 확인하지 못했습니다.");
       applyRecords(result.records);
       editor.close();
+      if(action === "delete") {const removed=edited, section=editingSection;window.clubUndo(async()=>{const result=await request({section,action:"restore",id:removed.id,version:removed.version+1});applyRecords(result.records);});}
       if (action !== "delete" && editingSection === "schedule") {
         month = new Date(values.date.slice(0,7) + "-01T12:00:00");
         updateMonth();

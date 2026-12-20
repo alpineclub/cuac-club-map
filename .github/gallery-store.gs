@@ -1,6 +1,6 @@
 function galleryRead(store) {
   const properties = store.getProperties();
-  const rows = Object.keys(properties).filter(key => /^gallery:[^:]+$/.test(key)).map(key => {
+  const rows = Object.keys(properties).filter(key => /^gallery:[^:]+$/.test(key)).filter(key => !JSON.parse(properties[key]).deleted).map(key => {
     const row = JSON.parse(properties[key]);
     row.photo = 'data:image/jpeg;base64,' + Array.from({length:row.parts}, (_,i) => properties[key + ':' + i]).join('');
     return row;
@@ -21,8 +21,7 @@ function galleryWrite(q) {
     const old = JSON.parse(store.getProperty(key) || 'null');
     if (!creating && (!old || old.version !== q.version)) throw Error('사진 기록이 변경되었습니다. 목록을 다시 열어 주세요.');
     if (q.action === 'delete') {
-      store.deleteProperty(key);
-      for (let i=0; i<old.parts; i++) store.deleteProperty(key + ':' + i);
+      safeSet_(store,key,JSON.stringify({...old,deleted:true,version:old.version+1}));
       return reply({ok:true});
     }
     const title = typeof q.title === 'string' && q.title.trim();

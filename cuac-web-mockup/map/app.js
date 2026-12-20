@@ -790,7 +790,7 @@ function makePlace(place){
   return row;
 }
 const recordMetrics='<div class="record-metrics">'+
-  '<label>누적 방문 횟수<input name="visits" type="number" min="0" max="9999" step="1" required></label>'+
+  '<p class="storage-scope">이 기기에만 저장: 방문 횟수·사진. 모두에게 공개: 평점·새 메모.</p><label>누적 방문 횟수<input name="visits" type="number" min="0" max="9999" step="1" required></label>'+
   '<label>평점<select name="rating"><option value="">이번엔 평가 안 함</option>'+
   [1,2,3,4,5].map(score=>'<option value="'+score+'">'+score+'점</option>').join("")+
   '</select></label></div>';

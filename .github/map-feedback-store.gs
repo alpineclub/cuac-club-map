@@ -30,7 +30,7 @@ function mapFeedbackWrite(q) {
     const key = 'map-feedback:' + q.place + ':' + q.submission;
     if (!store.getProperty(key)) {
       const value = JSON.stringify({rating:q.rating,note:q.note.trim(),at:new Date().toISOString()});
-      store.setProperty(key,value);
+      safeSet_(store,key,value);
     }
     return mapFeedbackRead(store,q.place);
   } catch (error) { return reply({error:error.message}); }

@@ -29,7 +29,7 @@
       img.alt = "";
       img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
-      img.addEventListener("error", () => img.remove(), {once:true});
+      img.addEventListener("error", () => { img.remove(); image.append(node("span", "photo-error", "사진을 열 수 없습니다. 링크를 확인하세요.")); }, {once:true});
       image.append(img);
     }
     return image;
@@ -100,6 +100,8 @@
       return section;
     }));
     if (!months.size) get("activity-list").append(node("p", "activity-empty", "표시할 이전 활동이 없습니다."));
+    get("activity-filters").hidden = !source.length;
+    if (!source.length) get("activity-list").replaceChildren();
     for (const chip of get("activity-filters").children) chip.setAttribute("aria-pressed", String(chip.textContent === filter));
     renderPhotos(source);
   }
@@ -243,6 +245,7 @@
       await request({section:"gallery",action,title,date,type,image:encoded,id:row?.id,version:row?.version});
       galleryEditor.close();
       await refreshGallery();
+      if(action === "delete") window.clubUndo(async()=>{await request({section:"gallery",action:"restore",id:row.id,version:row.version+1});await refreshGallery();});
     } catch(error) {
       (galleryEditor.open ? galleryMessage : get("photo-status")).textContent = error.message || "사진을 처리하지 못했습니다.";
     } finally {
@@ -276,6 +279,7 @@
       editor.close();
       get("activity-status").textContent = action === "delete" ? "기록을 삭제했습니다." : "기록을 저장했습니다.";
       await load();
+      if(action === "delete") {const removed=edited;window.clubUndo(async()=>{await request({action:"restore",id:removed.id,version:removed.version+1});await load();});}
     } catch (error) {
       (editor.open ? get("activity-error") : get("activity-status")).textContent = error.message;
     } finally {

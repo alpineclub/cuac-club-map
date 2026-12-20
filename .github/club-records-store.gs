@@ -30,7 +30,7 @@ function clubWrite(q) {
     const old = JSON.parse(store.getProperty(key) || 'null');
     if (!creating && (!old || old.deleted || old.version !== q.version)) throw Error('다른 사람이 이 기록을 수정했습니다. 목록을 다시 확인해 주세요.');
     if (q.action === 'delete') {
-      store.setProperty(key, JSON.stringify({...old, version:old.version+1, deleted:true}));
+      safeSet_(store,key, JSON.stringify({...old, version:old.version+1, deleted:true}));
       return reply({ok:true, records:clubRecords(store)});
     }
     if (creating && store.getKeys().filter(key => key.startsWith(prefix)).length >= 120) throw Error('저장 한도에 도달했습니다.');
@@ -51,7 +51,7 @@ function clubWrite(q) {
     if (q.section === 'equipment' && (!['대여 가능','대여 중','점검 중'].includes(row.status) ||
         ['available','total'].some(field => row[field] && !/^\d+$/.test(row[field])) ||
         (row.available !== '' && row.total !== '' && Number(row.available) > Number(row.total)))) throw Error('대여 상태와 수량을 확인하세요.');
-    store.setProperty(key,JSON.stringify(row));
+    safeSet_(store,key,JSON.stringify(row));
     return reply({ok:true, records:clubRecords(store)});
   } catch (error) {
     return reply({error:error.message});

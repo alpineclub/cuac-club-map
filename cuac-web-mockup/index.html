@@ -7,11 +7,12 @@
   <meta name="activity-store" content="https://script.google.com/macros/s/AKfycbyqSMp9HQkSIpcuOyOPpLAXRPoxaSVh01H0yLPjp1qlo0ITWG5gxu8zUPllTsKkfnRU9g/exec">
   <title>C.U.A.C. — 산악회 활동 기록</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=unified-cover-club-cover-framing">
+  <link rel="stylesheet" href="style.css?v=review1">
   <script defer src="club-access.js?v=public-records"></script>
-  <script src="app.js?v=club-footer" defer></script>
-  <script src="activity.js?v=live-records" defer></script>
-  <script src="club-records.js?v=auth1" defer></script>
+  <script src="app.js?v=review1" defer></script>
+  <script src="activity.js?v=review1" defer></script>
+  <script src="club-records.js?v=review1" defer></script>
+  <script defer src="usability.js?v=review1"></script>
 </head>
 <body class="club-site">
   <header class="masthead">
@@ -47,13 +48,6 @@
         <div class="filters" id="activity-filters" role="group" aria-label="이전 활동 필터"></div>
       </div>
       <div id="activity-list"></div>
-    </section>
-    <section id="places" class="place-section" aria-labelledby="places-title" hidden>
-      <div class="wrap content-section">
-        <div class="section-head"><div><h2 id="places-title">우리가 다녀온 곳</h2><p>방문 지도 · 위치와 기록은 예시입니다.</p></div><label class="sort">정렬 <select id="place-sort"><option value="visits">방문 많은 순</option><option value="rating">평점 높은 순</option></select></label></div>
-        <div class="map-sketch" aria-label="방문 장소 개략도"><button type="button" data-place="gym">실내 클라이밍장</button><button type="button" data-place="ridge">무등산</button><button type="button" data-place="crag">야외 암장</button></div>
-        <div class="places" id="place-list"></div>
-      </div>
     </section>
     <section id="photos" class="wrap content-section club-section" aria-labelledby="photos-title" hidden>
       <div class="activity-heading"><h2 id="photos-title">사진</h2><button class="club-button" id="gallery-manage" type="button">기록 관리</button></div>
@@ -167,7 +161,7 @@
       <label>날짜<input name="date" type="date" required></label>
       <label>종류<select name="type"><option>산행</option><option>클라이밍</option><option>암벽등반</option><option>행사·대회</option><option>기타</option></select></label>
       <label>장소<input name="place" required maxlength="110"></label>
-      <label>사진 링크<input name="photo" type="url" pattern="https://[^ ]+" maxlength="450" placeholder="https://"></label>
+      <label>사진 링크 (https 이미지 주소)<input name="photo" type="url" pattern="https://[^ ]+" maxlength="450" placeholder="https://"></label>
       <label>활동 내용<textarea name="note" rows="4" maxlength="600"></textarea></label>
       <p id="activity-error" role="alert"></p>
       <div class="activity-edit-actions"><button type="button" id="activity-remove" hidden>삭제</button><button type="button" id="activity-cancel">취소</button><button type="submit">저장</button></div>

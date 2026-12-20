@@ -446,3 +446,19 @@ body:has(#home:not([hidden])) .masthead{
   }
 }
 .club-site .club-section { padding-top: 30px; }
+
+/* Shared feedback, readable empty states and form validation. */
+.undo-bar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10000;background:#15251d;color:white;padding:16px 20px;max-width:94vw;box-shadow:0 3px 14px #0003}
+.undo-bar button{color:inherit;background:transparent;border:1px solid currentColor;margin-left:12px;padding:8px;cursor:pointer}
+.field-error,.photo-error{display:block;color:#a12620;font-size:14px;line-height:1.5}
+label:has([required]){font-weight:600} [aria-invalid=true]{outline:2px solid #a12620}
+.empty-action{margin:12px 0 24px}.storage-scope{font-size:14px;line-height:1.6;color:#333}
+@media(max-width:760px){
+ .masthead nav a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .club-table:not([hidden]),.club-table tbody,.club-table tr,.club-table td{display:block;width:100%}
+ .club-table thead{display:none}.club-table tr{padding:12px 0;border-bottom:1px solid #ccc}
+ .club-table td{font-size:16px;padding:6px 0;border:0;overflow-wrap:anywhere}
+ .club-table td::before{content:attr(data-label);display:inline-block;min-width:90px;font-size:14px;color:#555}
+}
+
+label:has(input[required])::after { content:"필수";font-size:12px;color:#555; }
