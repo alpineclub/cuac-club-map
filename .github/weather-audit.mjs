@@ -63,8 +63,8 @@ try {
     "|---|---|---|---|"
   );
   for (const [time, cron] of [["05:45", "45 20"], ["06:00", "0 21"], ["06:15", "15 21"]]) {
-    const run = runs.find(item => item.event === "schedule" &&
-      item.display_title === "Weather schedule " + cron + " * * * UTC");
+    const run = runs.find(item => item.event === "workflow_dispatch" && item.display_title === "Cloud weather " + time.replace(":", "") + " KST") ??
+      runs.find(item => item.event === "schedule" && item.display_title === "Weather schedule " + cron + " * * * UTC");
     const deploy = run && (await api("/repos/" + repo + "/actions/runs/" + run.id + "/jobs")).jobs
       .find(job => job.name === "deploy");
     const published = deploy?.steps?.find(step => step.name === "Deploy the club site" && step.conclusion === "success");
