@@ -1,0 +1,13 @@
+| 예약(한국시간) | 실제 시작 | 게시 완료 | 상태 |
+|---|---|---|---|
+| 05:45 | 2026. 12. 24. 5시 45분 22초 (0분 차이) | 2026. 12. 24. 5시 46분 18초 | [success](https://github.com/alpineclub/cuac-club-map/actions/runs/51434136164) |
+| 06:00 | 2026. 12. 24. 6시 0분 21초 (0분 차이) | 2026. 12. 24. 6시 1분 2초 | [success](https://github.com/alpineclub/cuac-club-map/actions/runs/51436945245) |
+| 06:15 | 2026. 12. 24. 6시 15분 21초 (0분 차이) | 2026. 12. 24. 6시 15분 55초 | [success](https://github.com/alpineclub/cuac-club-map/actions/runs/51439816592) |
+
+공개 데이터 수집 시각: 2026. 12. 24. 6시 0분 33초
+
+공개 주소에서 확인한 시각: 2026. 12. 24. 6시 20분 32초
+
+오늘 예보 42개 지점 확인.
+
+공개 지도: https://alpineclub.github.io/cuac-club-map/map/
