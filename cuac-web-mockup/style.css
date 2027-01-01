@@ -477,3 +477,4 @@ label:has([required]){font-weight:600} [aria-invalid=true]{outline:2px solid #a1
 .club-filter{grid-template-columns:minmax(0,auto)}
 .club-filter select{min-width:0;max-width:100%}
 @media(max-width:760px){.club-table td::before{margin-right:8px}}
+#club-footer .footer-contact a{display:inline-block;padding-block:4px}

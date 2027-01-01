@@ -22,7 +22,7 @@
     if (section === "equipment") {
       const quantity = row.available == null ? "—" :
         row.total == null ? row.available : row.available + " / " + row.total;
-      return [row.title, row.spec, quantity, [row.status, row.returnDate].filter(Boolean).join(" · ")];
+      return [row.title, row.spec, quantity, [row.status, row.returnDate && String(row.returnDate).replaceAll("-", "\u2011")].filter(Boolean).join(" · ")];
     }
     if (section === "school") return [row.school, row.class, row.date, row.title];
     return columns.map(key => row[key]);
