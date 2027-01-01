@@ -471,3 +471,9 @@ label:has([required]){font-weight:600} [aria-invalid=true]{outline:2px solid #a1
 }
 @keyframes skel-pulse{50%{opacity:.5}}
 @keyframes skel-reveal{from{opacity:0;filter:blur(2px)}}
+
+/* Long unbroken input and long option names must not widen narrow screens. */
+.activity-place{overflow-wrap:anywhere}
+.club-filter{grid-template-columns:minmax(0,auto)}
+.club-filter select{min-width:0;max-width:100%}
+@media(max-width:760px){.club-table td::before{margin-right:8px}}
