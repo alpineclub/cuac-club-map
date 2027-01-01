@@ -28,3 +28,15 @@ function updateNavigation() {
 }
 window.addEventListener("hashchange", updateNavigation);
 updateNavigation();
+
+// Show placeholder bars while a status line says it is loading.
+for (const status of document.querySelectorAll(".club-status")) {
+  const sync = () => {
+    const loading = status.textContent.includes("불러오는 중");
+    if (status.classList.contains("is-loading") && !loading) status.classList.add("is-revealed");
+    if (loading) status.classList.remove("is-revealed");
+    status.classList.toggle("is-loading", loading);
+  };
+  new MutationObserver(sync).observe(status, {childList: true, characterData: true, subtree: true});
+  sync();
+}

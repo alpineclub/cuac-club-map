@@ -448,3 +448,26 @@ label:has([required]){font-weight:600} [aria-invalid=true]{outline:2px solid #a1
 
 
 .record-metrics .storage-scope{grid-column:1/-1}
+
+/* Motion adapted from transitions.dev (free: modal-open-close, skeleton-loader-and-reveal). */
+@media (prefers-reduced-motion:no-preference){
+  dialog{opacity:0;transform:scale(.96);transition:opacity 150ms cubic-bezier(.22,1,.36,1),transform 150ms cubic-bezier(.22,1,.36,1),overlay 150ms allow-discrete,display 150ms allow-discrete}
+  dialog[open]{opacity:1;transform:scale(1);transition-duration:250ms}
+  dialog::backdrop{opacity:0;transition:opacity 150ms,overlay 150ms allow-discrete,display 150ms allow-discrete}
+  dialog[open]::backdrop{opacity:1;transition-duration:250ms}
+  @starting-style{
+    dialog[open]{opacity:0;transform:scale(.96)}
+    dialog[open]::backdrop{opacity:0}
+  }
+}
+/* The loading text stays in the page for screen readers; bars are drawn over it. */
+.club-status.is-loading{color:transparent;position:relative;min-height:64px}
+.club-status.is-loading::before,.club-status.is-loading::after{content:"";position:absolute;left:0;height:12px;border-radius:6px;background:var(--line)}
+.club-status.is-loading::before{top:18px;width:min(320px,80%)}
+.club-status.is-loading::after{top:40px;width:min(220px,55%)}
+@media (prefers-reduced-motion:no-preference){
+  .club-status.is-loading::before,.club-status.is-loading::after{animation:skel-pulse 1000ms ease-in-out infinite}
+  .club-status.is-revealed,.club-status.is-revealed~*{animation:skel-reveal 400ms ease-in-out}
+}
+@keyframes skel-pulse{50%{opacity:.5}}
+@keyframes skel-reveal{from{opacity:0;filter:blur(2px)}}
